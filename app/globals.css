@@ -60,6 +60,12 @@
   --radius-control: var(--control-radius);
   --spacing-bottom-nav: var(--bottom-nav-height);
   --height-bottom-nav: var(--bottom-nav-height);
+  --spacing-shell-x: var(--shell-padding-x);
+  --width-sidebar-collapsed: var(--sidebar-width-collapsed);
+  --width-sidebar-expanded: var(--sidebar-width-expanded);
+  --width-home-cover: var(--home-cover-width);
+  --height-home-cover: var(--home-cover-height);
+  --breakpoint-tablet: 768px;
   --breakpoint-desktop: 1200px;
 }
 
@@ -105,6 +111,11 @@
   --radius: 0.625rem;
   --control-radius: 0.75rem;
   --bottom-nav-height: 90px;
+  --shell-padding-x: 24px;
+  --sidebar-width-collapsed: 72px;
+  --sidebar-width-expanded: 240px;
+  --home-cover-width: 342px;
+  --home-cover-height: 390px;
   --sidebar: #ffffff;
   --sidebar-foreground: #292720;
   --sidebar-primary: #326449;
@@ -113,6 +124,132 @@
   --sidebar-accent-foreground: #326449;
   --sidebar-border: #dcddd5;
   --sidebar-ring: #326449;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --shell-padding-x: 32px;
+    --home-cover-width: 480px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --shell-padding-x: 48px;
+    --home-cover-width: 640px;
+  }
+}
+
+@layer components {
+  .home-viewport {
+    container-type: inline-size;
+    container-name: home;
+    width: 100%;
+    max-width: var(--home-cover-width);
+    min-width: 0;
+    --home-chrome-bottom: var(--bottom-nav-height);
+    --home-gap-bottom: 0px;
+    --home-layout-safety: 8px;
+    --home-viewport-max-h: calc(
+      100dvh - 35px - var(--home-chrome-bottom)
+    );
+    --home-available: calc(
+      var(--home-viewport-max-h) - var(--home-gap-bottom)
+    );
+    --home-gap-header-cover: clamp(8px, 2.5dvh, 20px);
+    --home-gap-cover-actions: clamp(8px, 2.6dvh, 22px);
+    --home-actions-padding: clamp(0px, 2dvh, 16.5px);
+    --home-shortcut-height: clamp(44px, 7.6dvh, 64px);
+    --home-shortcut-gap: clamp(8px, 1.5dvh, 12px);
+    --home-shortcut-wide-height: clamp(44px, 12dvh, 100px);
+    --home-notice-card-height: 173px;
+    --home-notice-dots-gap: 17px;
+    --home-notice-dots-height: 8px;
+    --home-actions-block-shortcuts: calc(
+      var(--home-actions-padding) + var(--home-shortcut-height) * 2 +
+        var(--home-shortcut-gap)
+    );
+    --home-actions-block-notice: calc(
+      var(--home-actions-padding) + var(--home-notice-card-height) +
+        var(--home-notice-dots-gap) + var(--home-notice-dots-height)
+    );
+  /* 바로가기·안내 전환 시 표지 스케일이 같도록 더 큰 블록 기준 */
+    --home-actions-block: max(
+      var(--home-actions-block-shortcuts),
+      var(--home-actions-block-notice)
+    );
+    --home-cover-height-effective: min(
+      var(--home-cover-height),
+      max(
+        180px,
+        calc(
+          var(--home-available) - 44px - var(--home-gap-header-cover) -
+            var(--home-gap-cover-actions) - var(--home-actions-block) -
+            var(--home-layout-safety)
+        )
+      )
+    );
+    --home-cover-scale-y: min(
+      1,
+      calc(var(--home-cover-height-effective) / var(--home-cover-height))
+    );
+    --home-cover-scale-x: min(1, calc(100cqw / var(--home-cover-width)));
+    --home-cover-scale: min(var(--home-cover-scale-y), var(--home-cover-scale-x));
+  }
+
+  .home-viewport:has(.home-actions--notice) {
+    --home-gap-header-cover: clamp(6px, 2dvh, 16px);
+    --home-gap-cover-actions: clamp(6px, 2dvh, 14px);
+  }
+
+  .home-viewport .home-actions {
+    box-sizing: border-box;
+    min-height: var(--home-actions-block);
+  }
+
+  .home-viewport .home-actions--notice .home-notice-stack {
+    width: 100%;
+    max-width: min(100%, 480px);
+    margin-inline: auto;
+  }
+
+  .home-viewport .home-cover-stage {
+    position: relative;
+    width: 100%;
+    max-width: var(--home-cover-width);
+    height: calc(var(--home-cover-height) * var(--home-cover-scale));
+    margin-inline: auto;
+  }
+
+  .home-viewport .home-cover-canvas {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    max-width: var(--home-cover-width);
+    height: var(--home-cover-height);
+    transform: translateX(-50%) scale(var(--home-cover-scale));
+    transform-origin: top center;
+  }
+
+  @media (min-width: 768px) {
+    .home-viewport {
+      --home-chrome-bottom: 0px;
+      --home-gap-bottom: 24px;
+      --home-actions-padding: 0px;
+      --home-actions-block-shortcuts: var(--home-shortcut-wide-height);
+      --home-actions-block-notice: calc(
+        var(--home-notice-card-height) + var(--home-notice-dots-gap) +
+          var(--home-notice-dots-height)
+      );
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .home-viewport {
+      --home-gap-bottom: 32px;
+    }
+  }
 }
 
 @layer base {

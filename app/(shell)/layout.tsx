@@ -1,9 +1,9 @@
 import { BottomNav } from "@/components/shell/bottom-nav"
+import { ShellChrome } from "@/components/shell/shell-chrome"
 
 /*
-  바깥 줄은 나중에 사이드바를 옆에 두기 위한 자리입니다.
-  좌우 24px 여백은 본문에 적용하고, 콘텐츠 너비는 화면에 맞춥니다.
-  하단 내비게이션은 화면 너비 전체를 쓰도록 여백 밖에 둡니다.
+  모바일: 본문 padding + 하단 내비게이션.
+  태블릿·PC: 사이드바 + 본문 padding(토큰), 하단 내비는 숨김.
 */
 export default function ShellLayout({
   children,
@@ -12,13 +12,7 @@ export default function ShellLayout({
 }) {
   return (
     <>
-      <div className="flex w-full min-w-0 flex-1">
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col pb-bottom-nav">
-          <div className="flex w-full min-w-0 flex-1 flex-col px-6 pt-[35px]">
-            {children}
-          </div>
-        </div>
-      </div>
+      <ShellChrome>{children}</ShellChrome>
       <BottomNav />
     </>
   )

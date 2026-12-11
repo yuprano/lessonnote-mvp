@@ -6,25 +6,6 @@ import { useState } from "react"
 import { NoticeCard, type HomeNotice } from "@/components/home/notice-card"
 import { routes } from "@/lib/routes"
 
-/*
-  홈은 안내 없이 시작합니다.
-  아래 샘플은 Figma 안내 문구이며, 화면 초기 상태에는 넣지 않습니다.
-*/
-export const sampleNotices: HomeNotice[] = [
-  {
-    id: "lesson",
-    title: "내일은 보컬 레슨이 있어요!",
-    description: ["내일 레슨에서 물어볼 질문을", "준비해 볼까요?"],
-    actionLabel: "다음 레슨 준비하기",
-  },
-  {
-    id: "weekly",
-    title: "지난주 기록을 돌아볼까요?",
-    description: ["레슨과 연습을 다시 살펴보고", "한 주의 생각을 남겨보세요."],
-    actionLabel: "돌아보기",
-  },
-]
-
 const shortcuts = [
   {
     label: "레슨 기록하기",
@@ -50,6 +31,33 @@ const shortcuts = [
   },
 ] as const
 
+function ShortcutIcon({
+  icon,
+}: {
+  icon: (typeof shortcuts)[number]["icon"]
+}) {
+  return (
+    <span className="relative size-6 shrink-0">
+      <span
+        className="absolute block bg-primary"
+        style={{
+          width: icon.width,
+          height: icon.height,
+          left: icon.left,
+          top: icon.top,
+          maskImage: `url(${icon.src})`,
+          WebkitMaskImage: `url(${icon.src})`,
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
+          maskSize: "100% 100%",
+          WebkitMaskSize: "100% 100%",
+          maskMode: "alpha",
+        }}
+      />
+    </span>
+  )
+}
+
 export function RecordShortcuts() {
   const [notices, setNotices] = useState<HomeNotice[]>([])
   const [index, setIndex] = useState(0)
@@ -65,15 +73,19 @@ export function RecordShortcuts() {
   }
 
   return (
-    <div className="relative min-h-[198px]">
+    <div
+      className={`home-actions w-full pt-[var(--home-actions-padding)] md:pt-0 ${
+        activeNotice ? "home-actions--notice" : "home-actions--shortcuts"
+      }`}
+    >
       {activeNotice ? (
-        <div className="absolute inset-x-0 top-0">
+        <div className="home-notice-stack">
           <NoticeCard
             notice={activeNotice}
             onClose={() => closeNotice(activeNotice.id)}
           />
           {notices.length === 2 ? (
-            <div className="mt-[17px] flex justify-center gap-[9px]">
+            <div className="mt-[17px] flex h-2 justify-center gap-[9px]">
               {notices.map((notice, dotIndex) => (
                 <button
                   key={notice.id}
@@ -92,36 +104,19 @@ export function RecordShortcuts() {
           ) : null}
         </div>
       ) : (
-        <div className="absolute inset-x-0 top-[16.5px] flex flex-col gap-3">
+        <div className="flex flex-col gap-[var(--home-shortcut-gap)] md:flex-row md:justify-center md:gap-4 desktop:gap-6">
           {shortcuts.map((shortcut) => (
             <Link
               key={shortcut.label}
               href={shortcut.href}
-              className="flex h-16 w-full items-center gap-3 rounded-control border border-primary bg-card px-4 no-underline"
+              className="flex h-[var(--home-shortcut-height)] min-h-[44px] w-full items-center gap-3 rounded-control border border-primary bg-card px-4 no-underline md:h-[var(--home-shortcut-wide-height)] md:min-h-[44px] md:w-[180px] md:shrink-0 md:flex-col md:justify-center md:gap-2 md:px-4"
             >
-              <span className="relative size-6 shrink-0">
-                <span
-                  className="absolute block bg-primary"
-                  style={{
-                    width: shortcut.icon.width,
-                    height: shortcut.icon.height,
-                    left: shortcut.icon.left,
-                    top: shortcut.icon.top,
-                    maskImage: `url(${shortcut.icon.src})`,
-                    WebkitMaskImage: `url(${shortcut.icon.src})`,
-                    maskRepeat: "no-repeat",
-                    WebkitMaskRepeat: "no-repeat",
-                    maskSize: "100% 100%",
-                    WebkitMaskSize: "100% 100%",
-                    maskMode: "alpha",
-                  }}
-                />
-              </span>
-              <span className="min-w-0 flex-1 text-left text-sm font-bold text-primary">
+              <ShortcutIcon icon={shortcut.icon} />
+              <span className="min-w-0 flex-1 text-left text-sm font-bold text-primary md:flex-none md:text-center">
                 {shortcut.label}
               </span>
               <Image
-                className="block shrink-0"
+                className="block shrink-0 md:hidden"
                 src="/home/icon-chevron.svg"
                 alt=""
                 width={16}

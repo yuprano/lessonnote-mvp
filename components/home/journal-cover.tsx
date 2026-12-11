@@ -49,51 +49,55 @@ const stickers = [
     top: 217.1992,
     rotate: 0,
   },
-] as const;
+] as const
 
 /*
   위치는 표지 가로 342, 세로 390 기준의 비율입니다.
-  표지 영역이 넓어져도 스티커는 같은 비율 자리에 남고, 크기와 회전은 그대로입니다.
+  짧은 뷰포트에서는 .home-cover-scale로 묶어 축소합니다.
 */
 export function JournalCover() {
   return (
-    <div className="relative aspect-[342/390] w-full">
-      <p
-        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-logo text-[40px] font-bold leading-[normal] text-foreground"
-        style={{ top: "calc(97 / 390 * 100%)" }}
-      >
-        {"민서's"}
-      </p>
-      <p
-        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center font-logo text-[48px] font-bold leading-[normal] text-foreground"
-        style={{ top: "calc(153 / 390 * 100%)" }}
-      >
-        Lesson Note
-      </p>
-      <p
-        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[14px] leading-[normal] text-muted-foreground"
-        style={{ top: "calc(285 / 390 * 100%)" }}
-      >
-        오늘의 배움이 내일의 나를 만든다.
-      </p>
-      {stickers.map((sticker) => (
-        <Image
-          key={sticker.src}
-          className="absolute block max-w-none"
-          src={sticker.src}
-          alt=""
-          width={sticker.width}
-          height={sticker.height}
-          style={{
-            width: sticker.width,
-            height: sticker.height,
-            left: `calc(${sticker.left} / 342 * 100%)`,
-            top: `calc(${sticker.top} / 390 * 100%)`,
-            transform:
-              sticker.rotate === 0 ? undefined : `rotate(${sticker.rotate}deg)`,
-          }}
-        />
-      ))}
+    <div className="home-cover-stage">
+      <div className="home-cover-canvas">
+        <p
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-logo text-[40px] font-bold leading-[normal] text-foreground"
+          style={{ top: "calc(97 / 390 * 100%)" }}
+        >
+          {"민서's"}
+        </p>
+        <p
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center font-logo text-[48px] font-bold leading-[normal] text-foreground"
+          style={{ top: "calc(153 / 390 * 100%)" }}
+        >
+          Lesson Note
+        </p>
+        <p
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[14px] leading-[normal] text-muted-foreground"
+          style={{ top: "calc(285 / 390 * 100%)" }}
+        >
+          오늘의 배움이 내일의 나를 만든다.
+        </p>
+        {stickers.map((sticker) => (
+          <Image
+            key={sticker.src}
+            className="absolute block max-w-none"
+            src={sticker.src}
+            alt=""
+            width={sticker.width}
+            height={sticker.height}
+            style={{
+              width: sticker.width,
+              height: sticker.height,
+              left: `calc(${sticker.left} / 342 * 100%)`,
+              top: `calc(${sticker.top} / 390 * 100%)`,
+              transform:
+                sticker.rotate === 0
+                  ? undefined
+                  : `rotate(${sticker.rotate}deg)`,
+            }}
+          />
+        ))}
+      </div>
     </div>
-  );
+  )
 }

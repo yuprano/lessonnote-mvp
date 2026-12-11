@@ -17,7 +17,7 @@ export function NoticeCard({ notice, onClose }: NoticeCardProps) {
   const actionHref = noticeActionHref[notice.id] ?? routes.growth
 
   return (
-    <article className="flex h-[173px] w-full flex-col gap-[14px] overflow-hidden rounded-xl bg-accent px-5 pt-4 pb-[17px]">
+    <article className="home-notice-card flex h-[173px] w-full flex-col gap-[14px] rounded-xl bg-accent px-5 pt-4 pb-[17px]">
       <div className="flex h-7 items-center justify-between">
         <h2 className="min-w-0 flex-1 text-base font-bold leading-[normal] text-primary">
           {notice.title}
