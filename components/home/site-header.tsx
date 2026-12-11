@@ -1,10 +1,12 @@
 import Image from "next/image"
+import Link from "next/link"
+import { routes } from "@/lib/routes"
 
 export function SiteHeader() {
   return (
     <header className="flex h-11 w-full items-center justify-between">
-      <button
-        type="button"
+      <Link
+        href={routes.profile}
         className="size-11 shrink-0 border-0 bg-transparent p-0"
         aria-label="프로필"
       >
@@ -16,9 +18,9 @@ export function SiteHeader() {
           height={44}
           style={{ width: 44, height: 44 }}
         />
-      </button>
-      <button
-        type="button"
+      </Link>
+      <Link
+        href={routes.decorate}
         className="flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-accent p-0"
         aria-label="꾸미기"
       >
@@ -30,7 +32,7 @@ export function SiteHeader() {
           height={15.5689}
           style={{ width: 15.8689, height: 15.5689 }}
         />
-      </button>
+      </Link>
     </header>
-  );
+  )
 }

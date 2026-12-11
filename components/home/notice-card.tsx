@@ -1,3 +1,6 @@
+import Link from "next/link"
+import { noticeActionHref, routes } from "@/lib/routes"
+
 export type HomeNotice = {
   id: string
   title: string
@@ -11,6 +14,8 @@ type NoticeCardProps = {
 }
 
 export function NoticeCard({ notice, onClose }: NoticeCardProps) {
+  const actionHref = noticeActionHref[notice.id] ?? routes.growth
+
   return (
     <article className="flex h-[173px] w-full flex-col gap-[14px] overflow-hidden rounded-xl bg-accent px-5 pt-4 pb-[17px]">
       <div className="flex h-7 items-center justify-between">
@@ -30,12 +35,12 @@ export function NoticeCard({ notice, onClose }: NoticeCardProps) {
         <p>{notice.description[0]}</p>
         <p>{notice.description[1]}</p>
       </div>
-      <button
-        type="button"
-        className="mt-auto flex h-11 w-full items-center justify-center rounded-control border-0 bg-primary text-sm font-bold text-primary-foreground"
+      <Link
+        href={actionHref}
+        className="mt-auto flex h-11 w-full items-center justify-center rounded-control border-0 bg-primary text-sm font-bold text-primary-foreground no-underline"
       >
         {notice.actionLabel}
-      </button>
+      </Link>
     </article>
   )
 }

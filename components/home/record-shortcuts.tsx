@@ -1,8 +1,10 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useState } from "react"
 import { NoticeCard, type HomeNotice } from "@/components/home/notice-card"
+import { routes } from "@/lib/routes"
 
 /*
   홈은 안내 없이 시작합니다.
@@ -26,6 +28,7 @@ export const sampleNotices: HomeNotice[] = [
 const shortcuts = [
   {
     label: "레슨 기록하기",
+    href: routes.lessonsNew,
     icon: {
       src: "/home/icon-lesson.svg",
       width: 19.31,
@@ -36,6 +39,7 @@ const shortcuts = [
   },
   {
     label: "연습 기록하기",
+    href: routes.practiceNew,
     icon: {
       src: "/home/icon-practice.svg",
       width: 20.67,
@@ -90,10 +94,10 @@ export function RecordShortcuts() {
       ) : (
         <div className="absolute inset-x-0 top-[16.5px] flex flex-col gap-3">
           {shortcuts.map((shortcut) => (
-            <button
+            <Link
               key={shortcut.label}
-              type="button"
-              className="flex h-16 w-full items-center gap-3 rounded-control border border-primary bg-card px-4"
+              href={shortcut.href}
+              className="flex h-16 w-full items-center gap-3 rounded-control border border-primary bg-card px-4 no-underline"
             >
               <span className="relative size-6 shrink-0">
                 <span
@@ -124,7 +128,7 @@ export function RecordShortcuts() {
                 height={16}
                 style={{ width: 16, height: 16 }}
               />
-            </button>
+            </Link>
           ))}
         </div>
       )}
