@@ -11,7 +11,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="하단 내비게이션"
-      className="fixed inset-x-0 bottom-0 z-10 flex h-[90px] items-start border-t border-border bg-background px-3 pt-[11px] pb-[13px]"
+      className="fixed inset-x-0 bottom-0 z-10 flex h-bottom-nav items-start border-t border-border bg-background px-3 pt-[11px] pb-[13px]"
     >
       {bottomNavItems.map((item) => {
         const selected = isBottomNavActive(pathname, item.href)

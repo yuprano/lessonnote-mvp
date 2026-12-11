@@ -58,6 +58,8 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-control: var(--control-radius);
+  --spacing-bottom-nav: var(--bottom-nav-height);
+  --height-bottom-nav: var(--bottom-nav-height);
   --breakpoint-desktop: 1200px;
 }
 
@@ -102,6 +104,7 @@
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
   --control-radius: 0.75rem;
+  --bottom-nav-height: 90px;
   --sidebar: #ffffff;
   --sidebar-foreground: #292720;
   --sidebar-primary: #326449;
