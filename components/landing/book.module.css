@@ -22,6 +22,7 @@
   --ln-desk: var(--ln-cover);
   --ln-desk-hi: color-mix(in srgb, var(--ln-cover) 90%, white);
   --ln-desk-lo: color-mix(in srgb, var(--ln-cover) 78%, var(--ln-ink-blue));
+  --ln-tape: #f6e8a8;
   --ln-open: 0;
   --ln-prog: 0;
   --ln-lift: 0;
@@ -332,13 +333,24 @@
 
 .sheetInner {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  box-sizing: border-box;
   padding: clamp(16px, 4%, 28px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 0.75rem;
   min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheetInnerRight {
+  left: 50%;
 }
 
 .pageHeading {
@@ -477,6 +489,12 @@
   font-size: calc(var(--u, 10px) * 1.1);
   letter-spacing: 0.14em;
   color: var(--ln-muted);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.sheetInnerDiary .folioNum {
+  bottom: clamp(6px, 1.2%, 10px);
 }
 
 .visuallyHidden {
@@ -491,8 +509,263 @@
   border: 0;
 }
 
+.sheetInnerDiary {
+  justify-content: flex-start;
+  gap: 0;
+  padding-top: clamp(12px, 3.2%, 22px);
+  padding-bottom: clamp(28px, 6%, 40px);
+}
+
+.concernsPage {
+  position: relative;
+  z-index: 2;
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.concernsLeft {
+  gap: clamp(10px, 2.4%, 16px);
+}
+
+.concernsRight {
+  gap: clamp(20px, 4.5%, 30px);
+}
+
+.concernsStep {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+.concernsPage[data-reveal="true"]:not(.concernsLive) .concernsStep {
+  opacity: 1;
+  transform: none;
+}
+
+.concernsLive .concernsStep[data-visible="true"] {
+  animation: concernsReveal 0.44s ease forwards;
+  animation-delay: calc(var(--concern-step, 0) * 0.09s);
+}
+
+@keyframes concernsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.concernsBrand {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(0.75rem, calc(var(--u, 10px) * 1.35), 0.9375rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ln-chrome-muted);
+}
+
+.concernsTitle {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, calc(var(--u, 10px) * 2.35), 1.75rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ln-ink);
+}
+
+.concernsLead {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.875rem, calc(var(--u, 10px) * 1.15), 0.9375rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ln-chrome-muted);
+}
+
+.concernsVisualBlock {
+  flex: 0 0 auto;
+  margin: clamp(16px, 3.8vh, 28px) auto clamp(4px, 1vh, 10px);
+  transform: translateY(clamp(-6px, -1.2vh, -12px));
+}
+
+.concernsVisualGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4%, 10px);
+  width: 100%;
+}
+
+.concernsDog {
+  width: min(96%, 14.25rem);
+  height: auto;
+  object-fit: contain;
+  opacity: 0.94;
+}
+
+.concernsTape {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.34rem 0.72rem 0.38rem;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1rem, calc(var(--u, 10px) * 1.32), 1.125rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ln-ink);
+  background: var(--ln-tape);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ln-ink) 12%, transparent),
+    0 3px 8px color-mix(in srgb, var(--ln-ink) 7%, transparent);
+  transform: rotate(-2.5deg);
+}
+
+.concernsRecordTitle {
+  margin: 0;
+  padding-bottom: 0.45rem;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, calc(var(--u, 10px) * 2.35), 1.75rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ln-ink);
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--ln-ink) 35%, transparent);
+}
+
+.concernsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 4.2%, 26px);
+}
+
+.concernsListItem {
+  margin: 0;
+}
+
+.concernsListRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0;
+  color: var(--ln-ink);
+}
+
+.concernsListText {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.9375rem, calc(var(--u, 10px) * 1.28), 1.0625rem);
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.concernsCheck {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.34rem;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--ln-ink) 70%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ln-paper) 90%, white);
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+}
+
+.concernsCheck:focus-visible {
+  outline: 2px solid var(--ln-ink);
+  outline-offset: 2px;
+}
+
+.concernsCheck[aria-pressed="true"] {
+  background: var(--ln-ink);
+  border-color: var(--ln-ink);
+}
+
+.concernsCheck[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.22rem;
+  top: 0.08rem;
+  width: 0.3rem;
+  height: 0.55rem;
+  border: solid var(--ln-paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.concernsUnderline {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--ln-tape) 85%, transparent) 0.42em,
+    transparent 0.42em
+  );
+}
+
+.concernsMemoStep {
+  flex: 0 0 auto;
+  margin-top: clamp(6px, 1.5%, 10px);
+  margin-bottom: clamp(4px, 1%, 8px);
+}
+
+.concernsMemo {
+  align-self: flex-end;
+  margin: 0;
+  padding: 0.72rem 0.88rem 0.78rem;
+  max-width: min(100%, 15.5rem);
+  background: color-mix(in srgb, var(--ln-tape) 48%, var(--ln-paper));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ln-ink) 6%, transparent);
+  transform: rotate(1.5deg);
+}
+
+.concernsMemoText {
+  display: block;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1.0625rem, calc(var(--u, 10px) * 1.4), 1.25rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ln-ink);
+  animation: concernsMemoFade 0.38s ease both;
+}
+
+.concernsMemoTextInstant {
+  animation: none;
+}
+
+@keyframes concernsMemoFade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaf {
     will-change: auto;
+  }
+
+  .concernsPage[data-reveal="true"] .concernsStep,
+  .concernsStep[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  .concernsMemoText {
+    animation: none;
   }
 }

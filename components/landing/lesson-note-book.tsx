@@ -11,6 +11,7 @@ import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import styles from "./book.module.css"
+import { ConcernsLeftPage, ConcernsRightPage } from "./spread-concerns"
 import { routes } from "@/lib/routes"
 
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
@@ -82,9 +83,7 @@ export function LessonNoteBook() {
 
   const [single, setSingle] = React.useState(false)
   const [size, setSize] = React.useState({ w: 0, h: 0, x: 0, y: 0 })
-  const [reduced, setReduced] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  )
+  const [reduced, setReduced] = React.useState(false)
   const [idx, setIdx] = React.useState(0)
   const [ready, setReady] = React.useState(false)
 
@@ -350,10 +349,35 @@ export function LessonNoteBook() {
 
   const folio = (sp: number, side: number) => sp * 2 + side + 1
 
+  const spreadActive = (sp: number, side: number) => {
+    if (single) return idx === sp * 2 + side
+    return spreadOf(idx) === sp
+  }
+
   const renderSpread = (sp: number, side: number) => {
     const content = SPREADS[sp]
     if (!content) return null
     const isLeft = side === 0
+    const animate = spreadActive(sp, side)
+
+    if (sp === 0) {
+      return (
+        <>
+          {isLeft ? (
+            <ConcernsLeftPage active={animate} reduced={reduced} />
+          ) : (
+            <ConcernsRightPage active={animate} reduced={reduced} />
+          )}
+          <span
+            className={styles.folioNum}
+            style={isLeft ? { left: "6%" } : { right: "6%" }}
+          >
+            {folio(sp, side)}
+          </span>
+        </>
+      )
+    }
+
     return (
       <>
         {isLeft ? (
@@ -384,7 +408,13 @@ export function LessonNoteBook() {
   const page = (sp: number, side: number, key: string, back = false) => (
     <div className={`${styles.face} ${styles.page}${back ? ` ${styles.faceBack}` : ""}`} key={key}>
       <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
-        <div className={styles.sheetInner}>{renderSpread(sp, side)}</div>
+        <div
+          className={`${styles.sheetInner}${side ? ` ${styles.sheetInnerRight}` : ""}${
+            sp === 0 ? ` ${styles.sheetInnerDiary}` : ""
+          }`}
+        >
+          {renderSpread(sp, side)}
+        </div>
       </div>
       <div className={`${styles.fx} ${styles.paperGrain}`} />
       <div className={`${styles.fx} ${side ? styles.gutterR : styles.gutterL}`} />
