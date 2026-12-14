@@ -1,0 +1,517 @@
+"use client"
+
+/**
+ * Page-flip book engine adapted from the MIT-licensed
+ * biryani-legends-template (Kedhareswer Naidu).
+ * See THIRD_PARTY_NOTICES.md at the project root.
+ */
+
+import * as React from "react"
+import Link from "next/link"
+import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+import styles from "./book.module.css"
+import { routes } from "@/lib/routes"
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger)
+}
+
+function clamp(n: number, lo: number, hi: number) {
+  return Math.min(hi, Math.max(lo, n))
+}
+
+type SpreadContent = {
+  heading: string
+  body: string
+  showPreviewLink?: boolean
+}
+
+const SPREADS: SpreadContent[] = [
+  {
+    heading: "잘해가는 과정을 기록해요",
+    body: "레슨에서 배운 내용을 혼자 연습할 때도 이어갈 수 있도록, 나만의 레슨노트에 차곡차곡 남겨 보세요. (임시 문구)",
+  },
+  {
+    heading: "레슨 · 연습을 한곳에",
+    body: "입시·재입시 준비 과정에서 레슨 기록과 연습 노트를 연결하는 체험 페이지입니다. 본문은 추후 Figma Hi-Fi에 맞춰 교체됩니다.",
+  },
+  {
+    heading: "앱 미리보기",
+    body: "지금은 페이지 넘김 엔진 단계입니다. 실제 홈·레슨 화면은 앱에서 확인할 수 있어요.",
+    showPreviewLink: true,
+  },
+]
+
+const N = SPREADS.length
+
+function Arrow({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" aria-hidden>
+      <path
+        d={dir < 0 ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function setLeafInert(el: HTMLElement | null, inert: boolean) {
+  if (!el) return
+  if (inert) el.setAttribute("inert", "")
+  else el.removeAttribute("inert")
+}
+
+export function LessonNoteBook() {
+  const rootRef = React.useRef<HTMLDivElement | null>(null)
+  const scrollerRef = React.useRef<HTMLDivElement | null>(null)
+  const stageRef = React.useRef<HTMLElement | null>(null)
+  const bookRef = React.useRef<HTMLDivElement | null>(null)
+  const leafRefs = React.useRef<(HTMLDivElement | null)[]>([])
+  const coverRef = React.useRef<HTMLDivElement | null>(null)
+  const baseRef = React.useRef<HTMLDivElement | null>(null)
+  const stRef = React.useRef<ScrollTrigger | null>(null)
+  const pending = React.useRef({ to: 0, at: -1e9 })
+  const state = React.useRef({ t: 0, c: 0, opened: false, idx: -1 })
+
+  const [single, setSingle] = React.useState(false)
+  const [size, setSize] = React.useState({ w: 0, h: 0, x: 0, y: 0 })
+  const [reduced, setReduced] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
+  const [idx, setIdx] = React.useState(0)
+  const [ready, setReady] = React.useState(false)
+
+  const turns = single ? N * 2 - 1 : N - 1
+  const leafCount = turns > 0 ? (single ? N * 2 - 1 : N - 1) : 0
+  const spreadOf = (i: number) => (single ? Math.floor(i / 2) : i)
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const on = () => setReduced(mq.matches)
+    on()
+    mq.addEventListener("change", on)
+    return () => mq.removeEventListener("change", on)
+  }, [])
+
+  React.useEffect(() => {
+    let done = false
+    const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts
+    const wait = Promise.race([fonts ? fonts.ready : Promise.resolve(), new Promise<void>((r) => window.setTimeout(r, 800))])
+    wait.then(() => {
+      if (!done) setReady(true)
+    })
+    return () => {
+      done = true
+    }
+  }, [])
+
+  React.useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const measure = () => {
+      const W = stage.clientWidth
+      const H = stage.clientHeight
+      const one = W < 760 || W / H < 0.95
+      const top = 56
+      const bot = 52
+      const availW = W - (one ? 20 : 64)
+      const availH = H - top - bot - (one ? 14 : 28)
+      let w: number
+      let h: number
+      if (one) {
+        w = Math.max(240, Math.min(availW, availH * 0.7))
+        h = Math.max(320, Math.min(availH, w / 0.48))
+      } else {
+        w = Math.max(300, Math.min(availW, availH * 1.414))
+        h = w / 1.414
+      }
+      setSingle(one)
+      setSize({ w, h, x: (W - w) / 2, y: top + (availH - h) / 2 + (one ? 7 : 14) })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(stage)
+    return () => ro.disconnect()
+  }, [])
+
+  const apply = React.useCallback(() => {
+    const s = state.current
+    const raw = s.opened ? s.t : 0
+    const t = reduced ? Math.round(raw) : raw
+    const leaves = leafRefs.current
+
+    for (let i = 0; i < leafCount; i++) {
+      const el = leaves[i]
+      if (!el) continue
+      const p = 0.5 - 0.5 * Math.cos(clamp(t - i, 0, 1) * Math.PI)
+      const lift = Math.sin(p * Math.PI)
+      el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg)`
+      el.style.zIndex = String(p > 0 && p < 1 ? 900 : p >= 1 ? 100 + i : 600 - i)
+      const visible = Math.abs(t - i - 0.5) < 2
+      el.style.visibility = visible ? "visible" : "hidden"
+      setLeafInert(el, !visible)
+      el.style.setProperty("--ln-lift", lift.toFixed(3))
+      const shades = el.querySelectorAll(`:scope > .${styles.face} > .${styles.shade}`)
+      if (shades[0]) (shades[0] as HTMLElement).style.opacity = (p * 0.85).toFixed(3)
+      if (shades[1]) (shades[1] as HTMLElement).style.opacity = ((1 - p) * 0.85).toFixed(3)
+    }
+
+    if (baseRef.current) {
+      const baseVisible = t > leafCount - 2.2
+      baseRef.current.style.visibility = baseVisible ? "visible" : "hidden"
+      setLeafInert(baseRef.current, !baseVisible)
+    }
+
+    const cover = coverRef.current
+    if (cover) {
+      const c = s.c
+      cover.style.transform = `rotateY(${(-180 * c).toFixed(3)}deg)`
+      cover.style.zIndex = String(c > 0 && c < 1 ? 950 : c >= 1 ? 50 : 1000)
+      cover.style.setProperty("--ln-lift", Math.sin(c * Math.PI).toFixed(3))
+      const coverVisible = !(single && c >= 1) && (t < 1.6 || !s.opened)
+      cover.style.visibility = coverVisible ? "visible" : "hidden"
+      setLeafInert(cover, !coverVisible)
+    }
+
+    const book = bookRef.current
+    if (book) {
+      const shift = single ? 0 : -25 * (1 - s.c)
+      book.style.transform = `translateX(${shift.toFixed(3)}%)`
+      book.style.setProperty("--ln-open", String(s.c))
+    }
+
+    const st = stageRef.current
+    if (st) {
+      st.style.setProperty("--ln-prog", String(turns ? clamp(t / turns, 0, 1) : 0))
+    }
+
+    const spreadIdx = t >= s.idx ? Math.floor(t + 0.12) : Math.ceil(t - 0.12)
+    if (spreadIdx !== s.idx && s.opened && s.c > 0.55) {
+      s.idx = spreadIdx
+      setIdx(spreadIdx)
+    }
+  }, [reduced, single, turns, leafCount])
+
+  React.useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller || !size.w) return
+    const s = state.current
+    const ctx = gsap.context(() => {
+      if (reduced) {
+        const st = ScrollTrigger.create({
+          trigger: scroller,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            s.t = Math.round(self.progress * turns)
+            apply()
+          },
+        })
+        stRef.current = st
+      } else {
+        const st = ScrollTrigger.create({
+          trigger: scroller,
+          start: "top top",
+          end: "bottom bottom",
+          snap:
+            turns > 0
+              ? { snapTo: 1 / turns, duration: { min: 0.85, max: 1.5 }, delay: 0.1, ease: "sine.inOut" }
+              : undefined,
+        })
+        stRef.current = st
+        gsap.to(s, {
+          t: turns,
+          ease: "none",
+          scrollTrigger: {
+            trigger: scroller,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.1,
+          },
+          onUpdate: apply,
+        })
+      }
+    }, scroller)
+    apply()
+    ScrollTrigger.refresh()
+    return () => {
+      stRef.current = null
+      ctx.revert()
+    }
+  }, [size.w > 0, turns, apply, reduced])
+
+  React.useEffect(() => {
+    if (!ready || state.current.opened) return
+    const s = state.current
+    if (reduced) {
+      s.c = 1
+      s.opened = true
+      apply()
+      return
+    }
+    s.opened = true
+    const tw = gsap.to(s, {
+      c: 1,
+      duration: 1.8,
+      ease: "power3.inOut",
+      delay: 0.15,
+      onUpdate: apply,
+    })
+    apply()
+    return () => {
+      tw.kill()
+    }
+  }, [ready, reduced, apply])
+
+  const goTo = React.useCallback(
+    (i: number) => {
+      const st = stRef.current
+      const target = clamp(i, 0, turns)
+      if (!st || !turns) return
+      const y = st.start + ((st.end - st.start) * target) / turns
+      pending.current = { to: target, at: performance.now() }
+      if (reduced) {
+        state.current.t = target
+        apply()
+      }
+      window.scrollTo({ top: y + 1, behavior: reduced ? "auto" : "smooth" })
+      if (reduced) {
+        ScrollTrigger.update()
+        apply()
+      }
+    },
+    [turns, reduced, apply],
+  )
+
+  React.useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const visible = () => {
+      const r = stage.getBoundingClientRect()
+      return r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !visible()) return
+      const tag = (e.target as HTMLElement | null)?.tagName || ""
+      if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target as HTMLElement | null)?.isContentEditable) return
+      const pend = pending.current
+      const cur = performance.now() - pend.at < 900 ? pend.to : Math.round(state.current.t)
+      let next = -1
+      if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) next = cur + 1
+      else if (e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) next = cur - 1
+      else if (e.key === "Home") next = 0
+      else if (e.key === "End") next = turns
+      if (next < 0 || next > turns) return
+      e.preventDefault()
+      goTo(next)
+    }
+    let sx = 0
+    let sy = 0
+    const onStart = (e: TouchEvent) => {
+      sx = e.touches[0].clientX
+      sy = e.touches[0].clientY
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (!visible()) return
+      const dx = e.changedTouches[0].clientX - sx
+      const dy = e.changedTouches[0].clientY - sy
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
+      goTo(Math.round(state.current.t) + (dx < 0 ? 1 : -1))
+    }
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      if (reduced || e.pointerType !== "mouse") return
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const r = stage.getBoundingClientRect()
+        stage.style.setProperty("--ln-px", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
+        stage.style.setProperty("--ln-py", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
+      })
+    }
+    window.addEventListener("keydown", onKey)
+    stage.addEventListener("touchstart", onStart, { passive: true })
+    stage.addEventListener("touchend", onEnd, { passive: true })
+    if (!reduced) stage.addEventListener("pointermove", onMove)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      stage.removeEventListener("touchstart", onStart)
+      stage.removeEventListener("touchend", onEnd)
+      stage.removeEventListener("pointermove", onMove)
+      cancelAnimationFrame(raf)
+    }
+  }, [goTo, turns, reduced])
+
+  const folio = (sp: number, side: number) => sp * 2 + side + 1
+
+  const renderSpread = (sp: number, side: number) => {
+    const content = SPREADS[sp]
+    if (!content) return null
+    const isLeft = side === 0
+    return (
+      <>
+        {isLeft ? (
+          <>
+            <h2 className={styles.pageHeading}>{content.heading}</h2>
+            <p className={styles.pageMuted}>내지 {sp + 1} / {N}</p>
+          </>
+        ) : (
+          <>
+            <p className={styles.pageBody}>{content.body}</p>
+            {content.showPreviewLink ? (
+              <Link className={styles.inPageLink} href={routes.home}>
+                앱 홈 미리보기
+              </Link>
+            ) : null}
+          </>
+        )}
+        <span
+          className={styles.folioNum}
+          style={isLeft ? { left: "6%" } : { right: "6%" }}
+        >
+          {folio(sp, side)}
+        </span>
+      </>
+    )
+  }
+
+  const page = (sp: number, side: number, key: string, back = false) => (
+    <div className={`${styles.face} ${styles.page}${back ? ` ${styles.faceBack}` : ""}`} key={key}>
+      <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
+        <div className={styles.sheetInner}>{renderSpread(sp, side)}</div>
+      </div>
+      <div className={`${styles.fx} ${side ? styles.gutterR : styles.gutterL}`} />
+      <div className={styles.shade} />
+    </div>
+  )
+
+  const coverFace = (
+    <div className={`${styles.face} ${styles.coverFace}`}>
+      <div className={styles.coverInner}>
+        <h1 className={styles.coverTitle}>레슨노트</h1>
+        <p className={styles.coverTag}>레슨에서 배운 내용을, 다음 레슨까지 이어가는 나만의 기록장</p>
+        <p className={styles.coverHint}>{ready ? "아래로 스크롤해 책을 열어 보세요" : "준비 중…"}</p>
+      </div>
+    </div>
+  )
+
+  const leaves: { front: React.ReactNode; back: React.ReactNode | null }[] = []
+  if (single) {
+    for (let p = 0; p < N * 2 - 1; p++) {
+      leaves.push({ front: page(Math.floor(p / 2), p % 2, `f${p}`), back: null })
+    }
+  } else {
+    for (let i = 0; i < N - 1; i++) {
+      leaves.push({ front: page(i, 1, `f${i}`), back: page(i + 1, 0, `b${i}`, true) })
+    }
+  }
+  const u = single ? ((size.w * 2) / 100) * 1.28 : size.w / 100
+  const pageLabel = single ? `p. ${idx + 1}` : `p. ${idx * 2 + 1}–${idx * 2 + 2}`
+  const scrollerHeight = `calc(var(--ln-book-height) * ${(1 + turns * 0.9).toFixed(2)})`
+
+  return (
+    <div
+      ref={rootRef}
+      className={`${styles.root}${single ? ` ${styles.single}` : ""}`}
+      style={{ "--u": `${u}px` } as React.CSSProperties}
+    >
+      <div ref={scrollerRef} className={styles.scroller} style={{ height: scrollerHeight }}>
+        <section
+          ref={stageRef}
+          className={styles.stage}
+          aria-roledescription="book"
+          aria-label="레슨노트 소개"
+        >
+          <header className={styles.barTop}>
+            <div className={styles.mark}>
+              <span className={styles.markTitle}>레슨노트</span>
+              <span className={styles.markSub}>체험판</span>
+            </div>
+            <Link className={styles.previewLink} href={routes.home}>
+              /home 미리보기
+            </Link>
+          </header>
+
+          <div className={styles.viewport3d}>
+            <div
+              ref={bookRef}
+              className={styles.book}
+              style={{
+                left: size.x,
+                top: size.y,
+                width: size.w,
+                height: size.h,
+                visibility: size.w ? "visible" : "hidden",
+              }}
+            >
+              <div className={styles.boards} />
+              <div className={styles.underL} />
+              <div className={styles.underR} />
+              <div ref={baseRef} className={styles.leaf} style={{ zIndex: 1 }}>
+                {page(N - 1, 1, "base")}
+              </div>
+              {leaves.map((l, i) => (
+                <div
+                  key={single ? `s${i}` : `d${i}`}
+                  ref={(el) => {
+                    leafRefs.current[i] = el
+                  }}
+                  className={styles.leaf}
+                >
+                  {l.front}
+                  {l.back}
+                </div>
+              ))}
+              <div ref={coverRef} className={styles.leaf} style={{ zIndex: 1000 }}>
+                {coverFace}
+                {!single && page(0, 0, "cover-back", true)}
+              </div>
+            </div>
+          </div>
+
+          <footer className={styles.barBottom}>
+            <span className={styles.hint}>스크롤 · 스와이프 · ← → 로 넘기기</span>
+            <span className={styles.folio} aria-live="polite">
+              {pageLabel}
+            </span>
+            <SpreadStatus spread={spreadOf(idx)} />
+            <div className={styles.nav}>
+              <button
+                type="button"
+                className={styles.navBtn}
+                aria-label="이전 페이지"
+                disabled={idx <= 0}
+                onClick={() => goTo(idx - 1)}
+              >
+                <Arrow dir={-1} />
+              </button>
+              <button
+                type="button"
+                className={styles.navBtn}
+                aria-label="다음 페이지"
+                disabled={idx >= turns}
+                onClick={() => goTo(idx + 1)}
+              >
+                <Arrow dir={1} />
+              </button>
+            </div>
+          </footer>
+          <div className={styles.progress} />
+        </section>
+      </div>
+    </div>
+  )
+}
+
+/** 스크린 리더용 현재 스프레드 (시각적 변화 없음) */
+function SpreadStatus({ spread }: { spread: number }) {
+  return (
+    <span className={styles.visuallyHidden} aria-live="polite">
+      {spread + 1}번째 내지
+    </span>
+  )
+}

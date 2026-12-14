@@ -1,0 +1,469 @@
+/* 레슨노트 랜딩 책 — 스타일은 CSS Module로 격리. 디자인 토큰은 :root 상속. */
+
+.root {
+  position: relative;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  --ln-book-height: 100dvh;
+  --ln-chrome: #ffffff;
+  --ln-chrome-muted: var(--muted-foreground);
+  --ln-paper: var(--card);
+  --ln-ink: var(--foreground);
+  --ln-muted: var(--muted-foreground);
+  --ln-accent: var(--primary);
+  --ln-desk: var(--background);
+  --ln-desk-hi: var(--accent);
+  --ln-desk-lo: color-mix(in srgb, var(--background) 88%, var(--foreground));
+  --ln-open: 0;
+  --ln-prog: 0;
+  --ln-lift: 0;
+  --ln-px: 0;
+  --ln-py: 0;
+}
+
+.scroller {
+  position: relative;
+  width: 100%;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--ln-book-height);
+  overflow: hidden;
+  touch-action: pan-y;
+  color: var(--ln-chrome);
+  background: radial-gradient(
+    120% 95% at 50% 42%,
+    var(--ln-desk-hi) 0%,
+    var(--ln-desk) 55%,
+    var(--ln-desk-lo) 100%
+  );
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 45% at calc(50% + var(--ln-px, 0) * 12%) calc(40% + var(--ln-py, 0) * 8%),
+    color-mix(in srgb, var(--accent) 35%, transparent),
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 clamp(14px, 3vw, 40px);
+}
+
+.barTop {
+  composes: bar;
+  top: 0;
+  height: 56px;
+}
+
+.barBottom {
+  composes: bar;
+  bottom: 0;
+  height: 52px;
+}
+
+.mark {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.markTitle {
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--ln-chrome);
+}
+
+.markSub {
+  font-size: 0.8125rem;
+  color: var(--ln-chrome-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.previewLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--ln-chrome) 55%, transparent);
+  border-radius: 999px;
+  color: var(--ln-chrome);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background 0.25s, color 0.25s;
+}
+
+.previewLink:hover {
+  background: var(--ln-chrome);
+  color: var(--ln-accent);
+}
+
+.previewLink:focus-visible,
+.navBtn:focus-visible {
+  outline: 2px solid var(--ln-accent);
+  outline-offset: 3px;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--ln-chrome-muted);
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hint {
+    display: block;
+  }
+}
+
+.folio {
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  color: var(--ln-chrome);
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+}
+
+.navBtn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ln-chrome) 45%, transparent);
+  background: transparent;
+  color: var(--ln-chrome);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.25s, border-color 0.25s, opacity 0.25s;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ln-chrome) 12%, transparent);
+  border-color: var(--ln-chrome);
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--ln-prog, 0));
+  background: var(--ln-accent);
+  opacity: 0.85;
+  z-index: 31;
+}
+
+.viewport3d {
+  position: absolute;
+  inset: 0;
+  perspective: 2400px;
+  perspective-origin: 50% 45%;
+}
+
+.book {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.under {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--ln-paper);
+  pointer-events: none;
+}
+
+.underL {
+  composes: under;
+  left: 0;
+  width: 50%;
+  opacity: var(--ln-open, 0);
+  box-shadow: -2px 2px 0 var(--border), -8px 16px 32px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.underR {
+  composes: under;
+  right: 0;
+  width: 50%;
+  box-shadow: 2px 2px 0 var(--border), 8px 16px 32px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.single {
+  /* 모바일 단면: 하위 leaf·under 규칙용 */
+}
+
+.single .underL {
+  display: none;
+}
+
+.single .underR {
+  width: 100%;
+}
+
+.boards {
+  position: absolute;
+  inset: -6px -10px -10px -10px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 85%, black),
+    var(--primary) 48%,
+    color-mix(in srgb, var(--primary) 85%, black) 50%,
+    var(--primary) 52%,
+    color-mix(in srgb, var(--primary) 85%, black)
+  );
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--foreground) 18%, transparent);
+  opacity: var(--ln-open, 0);
+  pointer-events: none;
+}
+
+.single .boards {
+  inset: -5px -8px -8px -3px;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  left: 50%;
+  width: 50%;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.single .leaf {
+  left: 0;
+  width: 100%;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 calc(var(--ln-lift, 0) * 48px)
+    color-mix(in srgb, var(--foreground) calc(var(--ln-lift, 0) * 28%), transparent);
+}
+
+.faceBack {
+  transform: rotateY(180deg);
+}
+
+.page {
+  background: var(--ln-paper);
+  color: var(--ln-ink);
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 200%;
+}
+
+.sheetInner {
+  position: absolute;
+  inset: 0;
+  padding: clamp(16px, 4%, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pageHeading {
+  margin: 0;
+  font-size: clamp(1.125rem, calc(var(--u, 10px) * 2.2), 1.75rem);
+  font-weight: 700;
+  color: var(--ln-accent);
+  line-height: 1.25;
+}
+
+.pageBody {
+  margin: 0;
+  font-size: clamp(0.875rem, calc(var(--u, 10px) * 1.2), 1rem);
+  line-height: 1.55;
+  color: var(--ln-ink);
+}
+
+.pageMuted {
+  composes: pageBody;
+  color: var(--ln-muted);
+  font-size: 0.8125rem;
+}
+
+.inPageLink {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  padding: 10px 16px;
+  border-radius: var(--radius-control, 0.75rem);
+  background: var(--ln-accent);
+  color: var(--primary-foreground);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  width: fit-content;
+}
+
+.inPageLink:focus-visible {
+  outline: 2px solid var(--ln-ink);
+  outline-offset: 2px;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gutterL {
+  composes: fx;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0,
+    transparent 14%
+  );
+}
+
+.gutterR {
+  composes: fx;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0,
+    transparent 14%
+  );
+}
+
+.single .gutterL,
+.single .gutterR {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--foreground) 10%, transparent),
+    transparent 10%
+  );
+}
+
+.shade {
+  composes: fx;
+  background: linear-gradient(to right, color-mix(in srgb, var(--foreground) 22%, transparent), transparent);
+  opacity: 0;
+}
+
+.faceBack .shade {
+  background: linear-gradient(to left, color-mix(in srgb, var(--foreground) 22%, transparent), transparent);
+}
+
+.coverFace {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--primary) 92%, white) 0%,
+    var(--primary) 42%,
+    color-mix(in srgb, var(--primary) 78%, black) 100%
+  );
+}
+
+.coverInner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 0.75rem;
+}
+
+.coverTitle {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 700;
+  color: var(--primary-foreground);
+}
+
+.coverTag {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--primary-foreground) 88%, transparent);
+  max-width: 18em;
+}
+
+.coverHint {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--primary-foreground) 65%, transparent);
+}
+
+.folioNum {
+  position: absolute;
+  bottom: 3%;
+  font-size: calc(var(--u, 10px) * 1.1);
+  letter-spacing: 0.14em;
+  color: var(--ln-muted);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    will-change: auto;
+  }
+}
