@@ -768,4 +768,303 @@
   .concernsMemoText {
     animation: none;
   }
+
+  .notePage[data-reveal="true"] .noteStep,
+  .noteStep[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}
+
+/* —— STEP 05-04 레슨노트 · 연습노트 —— */
+
+.notePage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  gap: clamp(2px, 0.5%, 6px);
+}
+
+.noteIntro {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.45%, 5px);
+}
+
+.noteBrand {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(0.6875rem, calc(var(--u, 10px) * 1.2), 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ln-chrome-muted);
+}
+
+.noteTitle {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(1.2rem, calc(var(--u, 10px) * 2), 1.5rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ln-ink);
+}
+
+.noteLead {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.75rem, calc(var(--u, 10px) * 1.05), 0.875rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ln-chrome-muted);
+}
+
+.noteVisual {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.notePhotoFrame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.noteStep {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.notePage[data-reveal="true"]:not(.noteLive) .noteStep {
+  opacity: 1;
+  transform: none;
+}
+
+.noteLive .noteStep[data-visible="true"] {
+  animation: noteReveal 0.42s ease forwards;
+  animation-delay: calc((var(--note-step, 1) - 1) * 0.11s + 0.08s);
+}
+
+@keyframes noteReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notePhotoStep {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.notePolaroid {
+  margin: 0;
+  padding: clamp(5px, 1%, 7px);
+  background: #fff;
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ln-ink) 5%, transparent),
+    0 6px 14px color-mix(in srgb, var(--ln-ink) 10%, transparent);
+  line-height: 0;
+}
+
+.notePolaroidTiltL {
+  transform: rotate(-2.5deg);
+}
+
+.notePolaroidTiltR {
+  transform: rotate(2.5deg);
+}
+
+.notePhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(72dvh, 27.5rem);
+  object-fit: contain;
+  object-position: top center;
+}
+
+.noteTapeOnPhoto {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 50%;
+  translate: -50% -42%;
+  width: min(40%, 7rem);
+  max-width: 7rem;
+  pointer-events: none;
+}
+
+.noteMaskTape {
+  display: block;
+  width: 100%;
+  height: clamp(12px, 2.8vw, 16px);
+  background: #e9d999;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ln-ink) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
+  transform: rotate(-1.5deg);
+  border-radius: 1px;
+}
+
+.notePencilArrow {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0.94;
+}
+
+.noteArrowLesson {
+  position: absolute;
+  z-index: 5;
+  right: clamp(-6%, -2%, 0%);
+  bottom: clamp(22%, 26%, 32%);
+  width: clamp(2.75rem, 18%, 3.75rem);
+  pointer-events: none;
+}
+
+.noteArrowLesson .notePencilArrow {
+  transform: rotate(58deg) scaleX(-1);
+}
+
+.noteArrowPractice {
+  position: absolute;
+  z-index: 5;
+  left: clamp(-8%, -4%, -1%);
+  top: clamp(10%, 14%, 18%);
+  width: clamp(2.5rem, 16%, 3.5rem);
+  pointer-events: none;
+}
+
+.noteArrowPractice .notePencilArrow {
+  transform: rotate(-118deg);
+}
+
+.noteMemoLesson {
+  position: absolute;
+  z-index: 6;
+  right: clamp(-2%, 0%, 4%);
+  bottom: clamp(1%, 2%, 5%);
+  max-width: min(78%, 10rem);
+  pointer-events: none;
+}
+
+.noteHandMemo {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(0.9rem, calc(var(--u, 10px) * 1.22), 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ln-ink);
+  transform: rotate(-3deg);
+}
+
+.noteSparkleWrap {
+  position: absolute;
+  z-index: 6;
+  left: clamp(2%, 5%, 8%);
+  top: clamp(14%, 18%, 22%);
+  pointer-events: none;
+}
+
+.noteSparkle {
+  color: color-mix(in srgb, var(--ln-ink) 55%, #e9d999);
+  opacity: 0.65;
+  transform: rotate(8deg) scale(0.92);
+}
+
+.notePostItStep {
+  position: absolute;
+  z-index: 6;
+  left: clamp(2%, 4%, 8%);
+  bottom: clamp(26%, 30%, 36%);
+  max-width: min(52%, 6.75rem);
+  pointer-events: none;
+}
+
+.notePostIt {
+  margin: 0;
+  padding: 0.5rem 0.62rem 0.55rem;
+  background: #f3e9b6;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ln-ink) 8%, transparent);
+  transform: rotate(2deg);
+}
+
+.notePostItText {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(0.75rem, calc(var(--u, 10px) * 1.02), 0.875rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--ln-ink);
+}
+
+.notePostItLine {
+  display: block;
+}
+
+.noteRight {
+  gap: clamp(2px, 0.5%, 6px);
+  padding-bottom: clamp(26px, 5%, 34px);
+}
+
+.noteNextStep {
+  position: absolute;
+  z-index: 7;
+  right: 0;
+  bottom: clamp(12px, 2.5%, 18px);
+  margin: 0;
+  padding: 0;
+}
+
+.noteNextBtn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 10px 4px;
+  margin: 0;
+  min-height: 44px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.8125rem, calc(var(--u, 10px) * 1.1), 0.9375rem);
+  font-weight: 600;
+  color: var(--ln-ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--ln-ink) 35%, transparent);
+  touch-action: manipulation;
+}
+
+.noteNextBtn:hover {
+  text-decoration-color: var(--ln-ink);
+}
+
+.noteNextBtn:focus-visible {
+  outline: 2px solid var(--ln-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
 }

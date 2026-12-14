@@ -12,6 +12,7 @@ import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import styles from "./book.module.css"
 import { ConcernsLeftPage, ConcernsRightPage } from "./spread-concerns"
+import { LessonLeftPage, PracticeRightPage } from "./spread-lesson-practice"
 import { routes } from "@/lib/routes"
 
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
@@ -378,6 +379,28 @@ export function LessonNoteBook() {
       )
     }
 
+    if (sp === 1) {
+      return (
+        <>
+          {isLeft ? (
+            <LessonLeftPage active={animate} reduced={reduced} />
+          ) : (
+            <PracticeRightPage
+              active={animate}
+              reduced={reduced}
+              onNextSpread={() => goTo(idx + 1)}
+            />
+          )}
+          <span
+            className={styles.folioNum}
+            style={isLeft ? { left: "6%" } : { right: "6%" }}
+          >
+            {folio(sp, side)}
+          </span>
+        </>
+      )
+    }
+
     return (
       <>
         {isLeft ? (
@@ -410,7 +433,7 @@ export function LessonNoteBook() {
       <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
         <div
           className={`${styles.sheetInner}${side ? ` ${styles.sheetInnerRight}` : ""}${
-            sp === 0 ? ` ${styles.sheetInnerDiary}` : ""
+            sp === 0 || sp === 1 ? ` ${styles.sheetInnerDiary}` : ""
           }`}
         >
           {renderSpread(sp, side)}
