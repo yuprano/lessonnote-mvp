@@ -10,12 +10,12 @@
   -webkit-font-smoothing: antialiased;
 
   --ln-book-height: 100dvh;
-  --ln-cover: #eaf1eb;
-  --ln-ink-blue: #326449;
-  --ln-paper: #fcfbf7;
+  --ln-cover: #ecebe6;
+  --ln-ink-blue: #292720;
+  --ln-paper: #f7f7f3;
   --ln-chrome: var(--foreground);
   --ln-chrome-muted: #6f706a;
-  --ln-ink: var(--foreground);
+  --ln-ink: var(--ln-ink-blue);
   --ln-muted: var(--muted-foreground);
   --ln-accent: var(--ln-ink-blue);
   --ln-accent-fg: #ffffff;

@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import styles from "./book.module.css"
 import { routes } from "@/lib/routes"
 
-const COVER_LABEL_SRC = "/landing/lessonnote-cover-green.svg"
+const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
