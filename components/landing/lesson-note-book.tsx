@@ -13,6 +13,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import styles from "./book.module.css"
 import { routes } from "@/lib/routes"
 
+const COVER_LABEL_SRC = "/landing/lessonnote-cover-green.svg"
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
 }
@@ -384,6 +386,7 @@ export function LessonNoteBook() {
       <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
         <div className={styles.sheetInner}>{renderSpread(sp, side)}</div>
       </div>
+      <div className={`${styles.fx} ${styles.paperGrain}`} />
       <div className={`${styles.fx} ${side ? styles.gutterR : styles.gutterL}`} />
       <div className={styles.shade} />
     </div>
@@ -391,10 +394,11 @@ export function LessonNoteBook() {
 
   const coverFace = (
     <div className={`${styles.face} ${styles.coverFace}`}>
+      <div className={styles.coverSpine} aria-hidden />
+      <div className={`${styles.fx} ${styles.coverGrain}`} aria-hidden />
       <div className={styles.coverInner}>
-        <h1 className={styles.coverTitle}>레슨노트</h1>
-        <p className={styles.coverTag}>레슨에서 배운 내용을, 다음 레슨까지 이어가는 나만의 기록장</p>
-        <p className={styles.coverHint}>{ready ? "아래로 스크롤해 책을 열어 보세요" : "준비 중…"}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 벡터 표지, 래스터화 없이 SVG 직접 렌더 */}
+        <img src={COVER_LABEL_SRC} alt="Lesson Note" className={styles.coverLabel} decoding="async" />
       </div>
     </div>
   )
