@@ -89,6 +89,7 @@
   composes: bar;
   bottom: 0;
   height: 52px;
+  overflow: visible;
   background: color-mix(in srgb, var(--card) 96%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   backdrop-filter: blur(10px);
@@ -167,6 +168,72 @@
 .nav {
   display: flex;
   gap: 8px;
+  overflow: visible;
+}
+
+.navNextWrap {
+  position: relative;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.navCoachBubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--foreground);
+  color: #fff;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--foreground) 22%, transparent);
+  animation: navCoachBob 1.85s ease-in-out infinite;
+}
+
+.navCoachBubble::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: -5px;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-top-color: var(--foreground);
+  border-bottom: 0;
+}
+
+@keyframes navCoachBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 767px) {
+  .navCoachBubble {
+    font-size: 0.8125rem;
+    padding: 7px 10px;
+    max-width: min(11.5rem, calc(100vw - 48px));
+    white-space: normal;
+    text-align: center;
+    bottom: calc(100% + 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navCoachBubble {
+    animation: none;
+  }
 }
 
 .navBtn {
@@ -1883,5 +1950,247 @@
   .sheetInnerGardenRight .growthMemoStep {
     margin-top: 0;
     padding-top: 0;
+  }
+}
+
+/* —— Closing screen (STEP 05-07) —— */
+
+.closingCluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.closingBookCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+}
+
+.closingPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--ln-chrome);
+  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.closingEyebrow {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ln-chrome-muted);
+}
+
+.closingTitle {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.closingPhilosophy {
+  margin: 0;
+  font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
+  line-height: 1.65;
+  color: var(--ln-chrome-muted);
+}
+
+.closingLead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ln-chrome);
+}
+
+.closingActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.closingCtaPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.closingCtaPrimary:hover {
+  background: color-mix(in srgb, var(--foreground) 88%, white);
+}
+
+.closingReplayHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ln-chrome-muted);
+  text-align: center;
+}
+
+.coverReplayBtn {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 var(--border), 8px 16px 32px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.coverReplayBtn:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.coverReplayBtn .coverFace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.mobileClosed {
+  min-height: 100dvh;
+  overflow-y: auto;
+}
+
+.mobileEpilogue {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: auto;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  background: radial-gradient(
+    120% 95% at 50% 32%,
+    var(--ln-desk-hi) 0%,
+    var(--ln-desk) 55%,
+    var(--ln-desk-lo) 100%
+  );
+}
+
+.mobileEpilogue .barTop {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mobileEpilogue .closingCluster {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px clamp(16px, 5vw, 28px) max(28px, env(safe-area-inset-bottom));
+}
+
+.desktopEpilogue {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: radial-gradient(
+    120% 95% at 50% 42%,
+    var(--ln-desk-hi) 0%,
+    var(--ln-desk) 55%,
+    var(--ln-desk-lo) 100%
+  );
+}
+
+.desktopEpilogue .barTop {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* PC 종료: 뷰포트 768+ — single(단면)이어도 mobileEpilogue에 가로 2열 적용 */
+@media (min-width: 768px) {
+  .mobileEpilogue {
+    min-height: 100dvh;
+  }
+
+  .mobileEpilogue,
+  .desktopEpilogue {
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .mobileEpilogue .closingCluster,
+  .desktopEpilogue .closingCluster {
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: min(980px, calc(100% - clamp(32px, 6vw, 96px)));
+    max-height: calc(100dvh - 56px);
+    margin: 0 auto;
+    padding: clamp(16px, 2.8vh, 40px);
+    gap: clamp(64px, 5vw, 80px);
+    box-sizing: border-box;
+  }
+
+  .mobileEpilogue .closingBookCol,
+  .desktopEpilogue .closingBookCol {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 380px;
+    min-width: 0;
+  }
+
+  .mobileEpilogue .coverReplayBtn,
+  .desktopEpilogue .coverReplayBtn {
+    --ln-cover-max-h: calc(100dvh - 56px - 10.5rem);
+    display: block;
+    width: min(380px, calc(var(--ln-cover-max-h) / 1.414)) !important;
+    max-width: 380px;
+    height: auto !important;
+    max-height: var(--ln-cover-max-h) !important;
+    aspect-ratio: 1 / 1.414;
+  }
+
+  .mobileEpilogue .closingPanel,
+  .desktopEpilogue .closingPanel {
+    flex: 1 1 auto;
+    width: clamp(360px, 40vw, 500px);
+    max-width: 500px;
+    min-width: 0;
+    word-break: keep-all;
+  }
+
+  .mobileEpilogue .closingTitle,
+  .desktopEpilogue .closingTitle {
+    font-size: clamp(1.375rem, 1.85vw, 1.625rem);
+    line-height: 1.52;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+
+  .mobileEpilogue .closingPhilosophy,
+  .mobileEpilogue .closingLead,
+  .desktopEpilogue .closingPhilosophy,
+  .desktopEpilogue .closingLead {
+    word-break: keep-all;
   }
 }

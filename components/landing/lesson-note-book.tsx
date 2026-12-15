@@ -24,6 +24,7 @@ import {
   GROWTH_REVIEW_ITEMS,
 } from "./spread-growth-garden"
 import { routes } from "@/lib/routes"
+import { ClosingPanel } from "./closing-panel"
 
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
 
@@ -61,6 +62,37 @@ const SPREADS: SpreadContent[] = [
 ]
 
 const N = SPREADS.length
+
+function CoverReplayButton({
+  width,
+  height,
+  className,
+  onReplay,
+}: {
+  width: number
+  height: number
+  className?: string
+  onReplay: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className={className ?? styles.coverReplayBtn}
+      style={width && height ? { width, height } : undefined}
+      onClick={onReplay}
+      aria-label="책 표지 — 처음부터 다시 보기"
+    >
+      <div className={`${styles.face} ${styles.coverFace}`}>
+        <div className={styles.coverSpine} aria-hidden />
+        <div className={`${styles.fx} ${styles.coverGrain}`} aria-hidden />
+        <div className={styles.coverInner}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 벡터 표지 */}
+          <img src={COVER_LABEL_SRC} alt="" className={styles.coverLabel} decoding="async" />
+        </div>
+      </div>
+    </button>
+  )
+}
 
 function Arrow({ dir }: { dir: -1 | 1 }) {
   return (
@@ -128,6 +160,7 @@ export function LessonNoteBook() {
   const [growthReviewChecked, setGrowthReviewChecked] = React.useState(() =>
     GROWTH_REVIEW_ITEMS.map(() => false),
   )
+  const [showClosing, setShowClosing] = React.useState(false)
 
   const togglePrepQuestion = React.useCallback((index: number) => {
     setPrepSelected((prev) => {
@@ -295,6 +328,10 @@ export function LessonNoteBook() {
   }, [reduced, single, turns, leafCount])
 
   React.useLayoutEffect(() => {
+    if (showClosing) {
+      stRef.current = null
+      return
+    }
     const scroller = scrollerRef.current
     if (!scroller || !size.w) return
     const s = state.current
@@ -340,7 +377,7 @@ export function LessonNoteBook() {
       stRef.current = null
       ctx.revert()
     }
-  }, [size.w > 0, turns, apply, reduced])
+  }, [size.w > 0, turns, apply, reduced, showClosing])
 
   React.useEffect(() => {
     if (!ready || state.current.opened) return
@@ -365,8 +402,29 @@ export function LessonNoteBook() {
     }
   }, [ready, reduced, apply])
 
+  const enterClosing = React.useCallback(() => {
+    if (idx < turns) return
+    stRef.current?.disable()
+    window.scrollTo({ top: 0, behavior: "auto" })
+    setShowClosing(true)
+  }, [idx, turns])
+
+  const replayFromCover = React.useCallback(() => {
+    setShowClosing(false)
+    const s = state.current
+    s.t = 0
+    s.idx = -1
+    setIdx(0)
+    window.scrollTo({ top: 0, behavior: "auto" })
+    requestAnimationFrame(() => {
+      apply()
+      ScrollTrigger.refresh()
+    })
+  }, [apply])
+
   const goTo = React.useCallback(
     (i: number) => {
+      if (showClosing) return
       const st = stRef.current
       const target = clamp(i, 0, turns)
       if (!st || !turns) return
@@ -382,12 +440,12 @@ export function LessonNoteBook() {
         apply()
       }
     },
-    [turns, reduced, apply],
+    [turns, reduced, apply, showClosing],
   )
 
   React.useEffect(() => {
     const stage = stageRef.current
-    if (!stage) return
+    if (!stage || showClosing) return
     const visible = () => {
       const r = stage.getBoundingClientRect()
       return r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5
@@ -441,7 +499,7 @@ export function LessonNoteBook() {
       stage.removeEventListener("pointermove", onMove)
       cancelAnimationFrame(raf)
     }
-  }, [goTo, turns, reduced])
+  }, [goTo, turns, reduced, showClosing])
 
   const folio = (sp: number, side: number) => sp * 2 + side + 1
 
@@ -622,15 +680,46 @@ export function LessonNoteBook() {
   }
   const u = single ? ((size.w * 2) / 100) * 1.28 : size.w / 100
   const pageLabel = single ? `p. ${idx + 1}` : `p. ${idx * 2 + 1}–${idx * 2 + 2}`
-  const scrollerHeight = `calc(var(--ln-book-height) * ${(1 + turns * 0.9).toFixed(2)})`
+  const scrollerHeight = showClosing
+    ? undefined
+    : `calc(var(--ln-book-height) * ${(1 + turns * 0.9).toFixed(2)})`
+  const coverW = single ? Math.min(size.w, 480) : size.w
+  const coverH = size.h
+
+  const closingEpilogue = showClosing ? (
+    <div className={single ? styles.mobileEpilogue : styles.desktopEpilogue}>
+      <header className={styles.barTop}>
+        <div className={styles.mark}>
+          <span className={styles.markTitle}>레슨노트</span>
+          <span className={styles.markSub}>체험판</span>
+        </div>
+        <Link className={styles.previewLink} href={routes.home}>
+          /home 미리보기
+        </Link>
+      </header>
+      <div className={styles.closingCluster}>
+        <div className={styles.closingBookCol}>
+          {size.w ? <CoverReplayButton width={coverW} height={coverH} onReplay={replayFromCover} /> : null}
+          <p className={styles.closingReplayHint}>책을 눌러 다시 보기</p>
+        </div>
+        <ClosingPanel id={single ? "landing-closing-mobile" : "landing-closing-desktop"} />
+      </div>
+    </div>
+  ) : null
 
   return (
     <div
       ref={rootRef}
-      className={`${styles.root}${single ? ` ${styles.single}` : ""}`}
+      className={`${styles.root}${single ? ` ${styles.single}` : ""}${showClosing && single ? ` ${styles.mobileClosed}` : ""}`}
       style={{ "--u": `${u}px` } as React.CSSProperties}
     >
-      <div ref={scrollerRef} className={styles.scroller} style={{ height: scrollerHeight }}>
+      {closingEpilogue}
+      <div
+        ref={scrollerRef}
+        className={styles.scroller}
+        style={{ height: scrollerHeight, display: showClosing ? "none" : undefined }}
+        aria-hidden={showClosing ? true : undefined}
+      >
         <section
           ref={stageRef}
           className={styles.stage}
@@ -700,15 +789,22 @@ export function LessonNoteBook() {
               >
                 <Arrow dir={-1} />
               </button>
-              <button
-                type="button"
-                className={styles.navBtn}
-                aria-label="다음 페이지"
-                disabled={idx >= turns}
-                onClick={() => goTo(idx + 1)}
-              >
-                <Arrow dir={1} />
-              </button>
+              <div className={styles.navNextWrap}>
+                {idx >= turns && !showClosing ? (
+                  <p className={styles.navCoachBubble} aria-hidden>
+                    여기를 눌러보세요!
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.navBtn}
+                  aria-label={idx >= turns ? "종료 화면 보기" : "다음 페이지"}
+                  disabled={showClosing}
+                  onClick={() => (idx >= turns ? enterClosing() : goTo(idx + 1))}
+                >
+                  <Arrow dir={1} />
+                </button>
+              </div>
             </div>
           </footer>
           <div className={styles.progress} />
