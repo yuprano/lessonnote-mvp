@@ -74,7 +74,7 @@ npm run dev
 
 ## 배포
 
-**배포 URL:** _(배포 후 기재 예정)_
+**배포 URL:** [https://lessonnote-mvp.vercel.app/](https://lessonnote-mvp.vercel.app/)
 
 ## 라이선스·출처
 
