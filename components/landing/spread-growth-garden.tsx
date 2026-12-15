@@ -5,7 +5,9 @@ import styles from "./book.module.css"
 
 const GARDEN_BASE = "/landing/garden"
 
-const P7_SPRIG_SRC = `${GARDEN_BASE}/sprig-green.png`
+const GRASS_BACKGROUND_SRC = `${GARDEN_BASE}/grass-background.png`
+const GRASS_ASPECT_W = 1312
+const GRASS_ASPECT_H = 1199
 
 export const GROWTH_REVIEW_ITEMS = [
   "레슨에서 배운 내용을 다시 확인했어요.",
@@ -13,39 +15,42 @@ export const GROWTH_REVIEW_ITEMS = [
   "궁금했던 질문을 정리했어요.",
 ] as const
 
-/** 고정 상대 좌표(%) · 가용 영역에 분산 배치 */
-const GARDEN_STICKERS = [
-  { src: `${GARDEN_BASE}/leaf-green.png`, w: 45, h: 84, left: 20, top: 70, rotate: -12, u: 4, kind: "sprout" as const },
-  { src: `${GARDEN_BASE}/sprig-green.png`, w: 75, h: 121, left: 16, top: 50, rotate: 10, u: 5.4, kind: "sprout" as const },
-  { src: `${GARDEN_BASE}/sprig-light.png`, w: 84, h: 126, left: 80, top: 56, rotate: -7, u: 5.4, kind: "sprout" as const },
-  { src: `${GARDEN_BASE}/sprig-right.png`, w: 76, h: 93, left: 84, top: 74, rotate: 14, u: 5, kind: "sprout" as const },
-  { src: `${GARDEN_BASE}/tulip-red.png`, w: 75, h: 134, left: 26, top: 30, rotate: -8, u: 6.2, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-pink-large.png`, w: 115, h: 105, left: 48, top: 50, rotate: 4, u: 7, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-yellow.png`, w: 87, h: 80, left: 68, top: 46, rotate: -11, u: 6.2, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-pink.png`, w: 85, h: 83, left: 14, top: 54, rotate: 9, u: 6, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-peach.png`, w: 66, h: 58, left: 58, top: 66, rotate: -4, u: 5.2, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-orange.png`, w: 62, h: 59, left: 38, top: 60, rotate: 12, u: 5, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-violet.png`, w: 73, h: 70, left: 86, top: 66, rotate: -10, u: 5.4, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-blue.png`, w: 59, h: 59, left: 22, top: 78, rotate: 5, u: 4.8, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-pink-small.png`, w: 53, h: 49, left: 60, top: 38, rotate: -14, u: 4.4, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-pink-outline.png`, w: 81, h: 77, left: 44, top: 76, rotate: 6, u: 5.6, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-purple-outline.png`, w: 84, h: 76, left: 72, top: 42, rotate: -2, u: 5.5, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-orange-outline.png`, w: 66, h: 64, left: 32, top: 72, rotate: -9, u: 5.2, kind: "flower" as const },
-  { src: `${GARDEN_BASE}/flower-yellow-outline.png`, w: 72, h: 66, left: 52, top: 36, rotate: 7, u: 5.2, kind: "flower" as const },
+/** 4×4 그리드 16칸 · fill=셀 대비 % · 행마다 색·종 섞음 */
+const GARDEN_GRID_STICKERS = [
+  { src: `${GARDEN_BASE}/tulip-red.png`, w: 75, h: 134, col: 1, row: 1, rotate: -7, fillW: 0.74, fillH: 0.88, nx: "2%", ny: "8%", kind: "flower" as const, seq: 6 },
+  { src: `${GARDEN_BASE}/flower-blue.png`, w: 59, h: 59, col: 2, row: 1, rotate: 5, fillW: 0.82, fillH: 0.8, nx: "-3%", ny: "4%", kind: "flower" as const, seq: 5 },
+  { src: `${GARDEN_BASE}/flower-yellow-outline.png`, w: 72, h: 66, col: 3, row: 1, rotate: 8, fillW: 0.84, fillH: 0.78, nx: "4%", ny: "3%", kind: "flower" as const, seq: 12 },
+  { src: `${GARDEN_BASE}/sprig-light.png`, w: 84, h: 126, col: 4, row: 1, rotate: -6, fillW: 0.72, fillH: 0.86, nx: "-5%", ny: "10%", kind: "sprout" as const, seq: 2 },
+  { src: `${GARDEN_BASE}/flower-pink.png`, w: 85, h: 83, col: 1, row: 2, rotate: 9, fillW: 0.8, fillH: 0.82, nx: "5%", ny: "-3%", kind: "flower" as const, seq: 10 },
+  { src: `${GARDEN_BASE}/flower-orange.png`, w: 62, h: 59, col: 2, row: 2, rotate: 11, fillW: 0.84, fillH: 0.8, nx: "-2%", ny: "5%", kind: "flower" as const, seq: 9 },
+  { src: `${GARDEN_BASE}/flower-violet.png`, w: 73, h: 70, col: 3, row: 2, rotate: -9, fillW: 0.82, fillH: 0.82, nx: "3%", ny: "-4%", kind: "flower" as const, seq: 13 },
+  { src: `${GARDEN_BASE}/flower-pink-large.png`, w: 115, h: 105, col: 4, row: 2, rotate: 5, fillW: 0.88, fillH: 0.8, nx: "-4%", ny: "-5%", kind: "flower" as const, seq: 8 },
+  { src: `${GARDEN_BASE}/sprig-green.png`, w: 75, h: 121, col: 1, row: 3, rotate: 9, fillW: 0.7, fillH: 0.9, nx: "6%", ny: "6%", kind: "sprout" as const, seq: 0 },
+  { src: `${GARDEN_BASE}/flower-peach.png`, w: 66, h: 58, col: 2, row: 3, rotate: -5, fillW: 0.86, fillH: 0.78, nx: "-4%", ny: "4%", kind: "flower" as const, seq: 4 },
+  { src: `${GARDEN_BASE}/flower-purple-outline.png`, w: 84, h: 76, col: 3, row: 3, rotate: -3, fillW: 0.83, fillH: 0.8, nx: "2%", ny: "-3%", kind: "flower" as const, seq: 14 },
+  { src: `${GARDEN_BASE}/flower-yellow.png`, w: 87, h: 80, col: 4, row: 3, rotate: -10, fillW: 0.81, fillH: 0.82, nx: "-3%", ny: "5%", kind: "flower" as const, seq: 11 },
+  { src: `${GARDEN_BASE}/leaf-green.png`, w: 45, h: 84, col: 1, row: 4, rotate: -11, fillW: 0.78, fillH: 0.86, nx: "4%", ny: "-5%", kind: "sprout" as const, seq: 1 },
+  { src: `${GARDEN_BASE}/flower-pink-outline.png`, w: 81, h: 77, col: 2, row: 4, rotate: 6, fillW: 0.84, fillH: 0.8, nx: "-2%", ny: "3%", kind: "flower" as const, seq: 15 },
+  { src: `${GARDEN_BASE}/flower-pink-small.png`, w: 53, h: 49, col: 3, row: 4, rotate: -13, fillW: 0.8, fillH: 0.76, nx: "5%", ny: "-2%", kind: "flower" as const, seq: 7 },
+  { src: `${GARDEN_BASE}/sprig-right.png`, w: 76, h: 93, col: 4, row: 4, rotate: 13, fillW: 0.76, fillH: 0.84, nx: "-5%", ny: "-4%", kind: "sprout" as const, seq: 3 },
 ] as const
 
-const SPRIG_COUNT = GARDEN_STICKERS.filter((s) => s.kind === "sprout").length
-const GARDEN_DURATION_MS = 4000
+const SPRIG_COUNT = GARDEN_GRID_STICKERS.filter((s) => s.kind === "sprout").length
+const STICKER_COUNT = GARDEN_GRID_STICKERS.length
+const GARDEN_DURATION_MS = 4500
+/** 잔디밭 페이드인 후 스티커 시퀀스 시작 */
+const GRASS_REVEAL_MS = 520
+const GARDEN_POST_IT_DELAY_MS = GARDEN_DURATION_MS - 300
 
-function stickerDelay(index: number) {
-  if (index < SPRIG_COUNT) {
-    return 120 + index * 130
+function stickerDelay(seq: number) {
+  if (seq < SPRIG_COUNT) {
+    return GRASS_REVEAL_MS + 100 + seq * 125
   }
-  const flowerIndex = index - SPRIG_COUNT
-  const flowerCount = GARDEN_STICKERS.length - SPRIG_COUNT
-  const flowerSpan = GARDEN_DURATION_MS - 900
+  const flowerIndex = seq - SPRIG_COUNT
+  const flowerCount = STICKER_COUNT - SPRIG_COUNT
+  const flowerSpan = GARDEN_DURATION_MS - GRASS_REVEAL_MS - 1100
   const step = flowerSpan / Math.max(flowerCount - 1, 1)
-  return 680 + flowerIndex * step
+  return GRASS_REVEAL_MS + 720 + flowerIndex * step
 }
 
 export type GrowthGardenSpreadProps = {
@@ -134,16 +139,6 @@ export function GrowthGardenLeftPage({ active, reduced, reviewChecked, onToggleR
             ))}
           </ul>
         </article>
-
-        {/* eslint-disable-next-line @next/next/no-img-element -- 랜딩 정원 PNG 스티커 */}
-        <img
-          src={P7_SPRIG_SRC}
-          alt=""
-          className={styles.growthSproutDecor}
-          width={75}
-          height={121}
-          decoding="async"
-        />
       </div>
     </div>
   )
@@ -181,6 +176,7 @@ export function GrowthGardenRightPage({
       data-reveal={reveal ? "true" : "false"}
       data-garden-complete={settled ? "true" : "false"}
       data-garden-playing={playing ? "true" : "false"}
+      style={{ "--garden-postit-delay": `${GARDEN_POST_IT_DELAY_MS}ms` } as React.CSSProperties}
     >
       <header className={`${styles.noteIntro} ${styles.growthRightIntro}`}>
         <p className={styles.noteBrand} lang="en">
@@ -191,8 +187,23 @@ export function GrowthGardenRightPage({
       </header>
 
       <div className={styles.growthGardenStage}>
-        <div className={styles.growthGardenPlot} aria-hidden>
-          {GARDEN_STICKERS.map((sticker, index) => (
+        <div
+          className={styles.growthGardenMeadow}
+          aria-hidden
+          style={{ aspectRatio: `${GRASS_ASPECT_W} / ${GRASS_ASPECT_H}` }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- 정원 잔디밭 PNG 배경 */}
+          <img
+            src={GRASS_BACKGROUND_SRC}
+            alt=""
+            width={GRASS_ASPECT_W}
+            height={GRASS_ASPECT_H}
+            decoding="async"
+            className={styles.growthGardenGrass}
+            data-visible={stickerInView ? "true" : "false"}
+          />
+          <div className={styles.growthGardenPlot}>
+          {GARDEN_GRID_STICKERS.map((sticker) => (
             // eslint-disable-next-line @next/next/no-img-element -- Figma 정원 컬러 PNG 에셋
             <img
               key={sticker.src}
@@ -206,15 +217,19 @@ export function GrowthGardenRightPage({
               data-kind={sticker.kind}
               style={
                 {
-                  "--g-left": `${sticker.left}%`,
-                  "--g-top": `${sticker.top}%`,
+                  gridColumn: sticker.col,
+                  gridRow: sticker.row,
                   "--g-rot": `${sticker.rotate}deg`,
-                  "--g-u": sticker.u,
-                  "--g-delay": `${stickerDelay(index)}ms`,
+                  "--g-fill-w": sticker.fillW,
+                  "--g-fill-h": sticker.fillH,
+                  "--g-nx": sticker.nx,
+                  "--g-ny": sticker.ny,
+                  "--g-delay": `${stickerDelay(sticker.seq)}ms`,
                 } as React.CSSProperties
               }
             />
           ))}
+          </div>
         </div>
       </div>
 
@@ -228,8 +243,8 @@ export function GrowthGardenRightPage({
           <span
             className={`${styles.concernsMemoText}${settled ? ` ${styles.concernsMemoTextInstant}` : ""}`}
           >
-            <span className={styles.growthPostItLine}>한 주의 성장 기록,</span>
-            <span className={styles.growthPostItLine}>꽃 한 송이.</span>
+            <span className={styles.growthPostItLine}>꾸준히 쌓아온 연습의 시간,</span>
+            <span className={styles.growthPostItLine}>나만의 정원으로 피어나다.</span>
           </span>
         </aside>
       </div>

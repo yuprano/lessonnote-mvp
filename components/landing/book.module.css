@@ -785,7 +785,13 @@
 
   .growthSticker[data-visible="true"] {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+    transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(1);
+    animation: none !important;
+  }
+
+  .growthGardenGrass[data-visible="true"] {
+    opacity: var(--garden-grass-opacity, 0.64);
+    transform: none;
     animation: none !important;
   }
 
@@ -1147,6 +1153,10 @@
   transform: translateY(7px);
 }
 
+.nextPage:not([data-reveal="true"]) .nextStep {
+  pointer-events: none;
+}
+
 .nextPage[data-reveal="true"]:not(.nextLive) .nextStep {
   opacity: 1;
   transform: none;
@@ -1456,13 +1466,28 @@
 
 /* —— STEP 05-06 나의 성장 정원 —— */
 
+/* p.5–6(.sheetInnerPrep)와 동일한 내지 스크롤·하단 여백 패턴 */
 .sheetInnerGarden {
   justify-content: flex-start;
   gap: 0;
   padding-top: clamp(8px, 2%, 14px);
-  /* padding-bottom는 .sheetInnerDiary와 동일 유지 — 하단 보드·여백 노출 */
+  padding-bottom: clamp(14px, 3.5%, 22px);
   overflow-x: clip;
-  overflow-y: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+}
+
+.sheetInnerGardenLeft {
+  overflow-y: hidden;
+  justify-content: flex-start;
+}
+
+.sheetInnerGardenLeft .growthPage {
+  flex: 0 1 auto;
+}
+
+.sheetInnerGardenRight {
+  overflow-y: hidden;
 }
 
 .growthPage {
@@ -1478,7 +1503,11 @@
 }
 
 .growthLeft {
-  gap: clamp(6px, 1.4%, 10px);
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  gap: clamp(4px, 1%, 8px);
 }
 
 .growthRight {
@@ -1491,13 +1520,28 @@
 }
 
 .growthLeftFlow {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  width: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 1%, 8px);
-  padding-bottom: clamp(6px, 1.8%, 12px);
+  gap: clamp(2px, 0.8%, 6px);
+  padding-bottom: clamp(10px, 2.4%, 18px);
+  overflow: visible;
+}
+
+.sheetInnerGardenLeft .noteIntro {
+  flex-shrink: 0;
+}
+
+.sheetInnerGardenLeft .growthWeeklyCard {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.sheetInnerGardenLeft .growthReviewList {
+  gap: clamp(8px, 2%, 12px);
 }
 
 .growthWeeklyCard {
@@ -1622,31 +1666,35 @@
   word-break: keep-all;
 }
 
-.growthSproutDecor {
-  flex: 0 0 auto;
-  width: calc(var(--u, 10px) * 6.24);
-  max-height: min(9.5rem, 22vh);
-  height: auto;
-  object-fit: contain;
-  align-self: center;
-  margin: clamp(2px, 0.6%, 6px) auto clamp(4px, 1.2%, 10px);
-  transform: rotate(-8deg);
-  opacity: 0.96;
-}
-
 .growthPostItLine {
   display: block;
-  line-height: 1.42;
+  line-height: 1.38;
+  text-align: center;
 }
 
 .growthMemoStep {
   flex: 0 0 auto;
-  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: clamp(2px, 0.8%, 8px);
   padding-top: clamp(2px, 0.6%, 6px);
+  z-index: 3;
 }
 
 .growthMemoStep .concernsMemo {
-  align-self: flex-end;
+  align-self: center;
+  width: fit-content;
+  max-width: min(100%, 17.25rem);
+  padding: clamp(0.55rem, 1.6%, 0.65rem) clamp(0.7rem, 2.2%, 0.85rem)
+    clamp(0.6rem, 1.8%, 0.7rem);
+  text-align: center;
+}
+
+.growthRightMemo .concernsMemoText {
+  text-align: center;
+  font-size: clamp(0.875rem, calc(var(--u, 10px) * 1.18), 1rem);
+  line-height: 1.4;
 }
 
 .growthRightIntro {
@@ -1656,31 +1704,101 @@
 .growthGardenStage {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.growthGardenMeadow {
+  --garden-grass-opacity: 0.64;
+  --garden-meadow-scale: 1.12;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: calc(100% / var(--garden-meadow-scale));
+  max-width: calc(100% / var(--garden-meadow-scale));
+  max-height: calc(100% / var(--garden-meadow-scale));
+  height: auto;
+  margin: clamp(2px, 0.6%, 6px) 0 clamp(4px, 1%, 8px);
+  align-self: center;
+  transform: scale(var(--garden-meadow-scale));
+  transform-origin: center center;
+}
+
+.growthGardenGrass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.growthPage[data-garden-complete="true"] .growthGardenGrass[data-visible="true"] {
+  opacity: var(--garden-grass-opacity);
+  transform: scale(1);
+  animation: none;
+}
+
+.growthPage[data-garden-playing="true"] .growthGardenGrass[data-visible="true"] {
+  animation: gardenGrassIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.growthGardenGrass[data-visible="false"] {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes gardenGrassIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: var(--garden-grass-opacity, 0.64);
+    transform: scale(1);
+  }
 }
 
 .growthGardenPlot {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: clamp(9rem, 36vh, 14rem);
-  max-height: 100%;
-  margin: clamp(2px, 0.6%, 6px) 0;
-  overflow: hidden;
-  /* 상·하 여유 — 스티커가 플롯 경계·제목·포스트잇과 겹치지 않게 */
-  padding: 2% 3% 3%;
+  position: absolute;
+  z-index: 1;
+  top: 51%;
+  left: 50%;
+  width: 70%;
+  height: 70%;
+  transform: translate(-50%, -51%);
+  overflow: visible;
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: clamp(0px, 0.35vw, 4px);
+  align-content: stretch;
+  align-items: center;
+  justify-items: center;
+  padding: 0;
+  margin: 0;
 }
 
 .growthSticker {
-  position: absolute;
-  left: var(--g-left);
-  top: var(--g-top);
-  width: calc(var(--u, 10px) * var(--g-u, 6));
+  place-self: center center;
+  box-sizing: border-box;
+  width: auto;
   height: auto;
+  max-width: calc(var(--g-fill-w, 0.8) * 118%);
+  max-height: calc(var(--g-fill-h, 0.8) * 118%);
   object-fit: contain;
   opacity: 0;
-  transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(0.82);
+  transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(0.82);
   transform-origin: center center;
   pointer-events: none;
   z-index: 1;
@@ -1689,7 +1807,7 @@
 
 .growthPage[data-garden-complete="true"] .growthSticker[data-visible="true"] {
   opacity: 1;
-  transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+  transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(1);
   animation: none;
 }
 
@@ -1710,15 +1828,15 @@
 @keyframes gardenStickerIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(0.78);
+    transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(0.78);
   }
   70% {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1.04);
+    transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(1.04);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+    transform: rotate(var(--g-rot)) translate(var(--g-nx, 0), var(--g-ny, 0)) scale(1);
   }
 }
 
@@ -1734,7 +1852,7 @@
 .growthRightMemo[data-garden-playing="true"][data-visible="true"] .concernsMemoText:not(.concernsMemoTextInstant) {
   opacity: 0;
   animation: gardenPostItIn 0.42s ease forwards;
-  animation-delay: 3820ms;
+  animation-delay: var(--garden-postit-delay, 4200ms);
 }
 
 .growthRightMemo[data-visible="true"]:not([data-garden-playing="true"]) .concernsMemoText:not(.concernsMemoTextInstant),
@@ -1750,5 +1868,20 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-height: 480px) {
+  .sheetInnerGardenRight .growthRightIntro {
+    margin-bottom: 0;
+  }
+
+  .sheetInnerGardenRight .growthGardenMeadow {
+    min-height: clamp(4.75rem, 20vh, 7.5rem);
+  }
+
+  .sheetInnerGardenRight .growthMemoStep {
+    margin-top: 0;
+    padding-top: 0;
   }
 }
