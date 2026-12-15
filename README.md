@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 레슨노트 (Lesson Note)
 
-## Getting Started
+모바일 중심 반응형 웹으로, **보컬·성악·뮤지컬 입시·재입시생**이 레슨과 혼자 연습을 한 흐름으로 이어가도록 돕는 기록 서비스 MVP입니다.  
+잘하는 사람을 위한 기록장이 아니라, **잘해가는 과정을 발견하는 기록장**을 지향합니다.
 
-First, run the development server:
+## 고객 문제와 핵심 가치
+
+- **문제:** 레슨 때는 이해되는데 혼자 연습할 때는 막막하고, 배운 내용·질문·연습이 흩어지기 쉽습니다.
+- **가치:** 레슨 기록과 연습 노트를 연결하고, 한 주 한 주 쌓인 기록을 통해 **보이지 않던 성장**을 스스로 발견할 수 있게 합니다.
+
+## 기술 스택
+
+| 영역 | 사용 기술 |
+|------|-----------|
+| 프레임워크 | [Next.js](https://nextjs.org/) 16.5 (App Router) |
+| UI | React 19, TypeScript |
+| 스타일 | Tailwind CSS 4, CSS 변수 디자인 토큰 |
+| 컴포넌트 | shadcn/ui (Base UI · `base-nova`) |
+| 랜딩 모션 | GSAP, ScrollTrigger (페이지 넘김 엔진) |
+| 도구 | ESLint, Git, Cursor, Figma MCP |
+
+## 화면 소개
+
+### 랜딩 페이지 (`/`)
+
+서비스 소개용 **체험판**입니다. 책 넘김형 스크롤·스와이프로 스프레드를 탐색하고, 고민 공감·레슨/연습·다음 레슨 준비·성장 정원 등 **기획 의도를 보여 주는 데모**가 포함되어 있습니다.  
+종료 화면에서 **베타 테스트 신청**(Google Forms)과 **`/home` 미리보기**로 이동할 수 있습니다.
+
+### 홈 (`/home`)
+
+학생 앱의 시작 화면 **UI 구현**입니다. 나의 기록장 표지, 레슨/연습 기록 바로가기, 반응형 셸(모바일 하단 탭·태블릿/PC 사이드바)을 제공합니다.
+
+## 구현된 기능 vs 체험·미구현
+
+### 구현됨 (이 저장소 기준)
+
+- 랜딩: 페이지 넘김 인터랙션, 스프레드별 체험 UI, 종료 화면 CTA
+- `/home`: 표지·바로가기·내비게이션 레이아웃 및 B&W 스타일
+- 공통: 라우팅 골격, 스텁 페이지(제목·메타만 있는 플레이스홀더)
+- 베타 신청 URL 상수 (`lib/links.ts`)
+
+### 체험용 (실제 저장·전송 없음)
+
+- 랜딩의 질문 선택, «질문 공유하기», 스프레드 애니메이션 등 — **데이터가 서버에 저장되거나 전송되지 않습니다.** (예: «실제로 질문이 전송되지는 않아요» 안내)
+- 랜딩 본문 일부는 Hi-Fi 교체 전 **플레이스홀더** 문구가 포함될 수 있습니다.
+
+### 아직 구현되지 않음
+
+- 레슨/연습 **실제 작성·저장·동기화**, 회원·프로필, 성장 기록 **실데이터**, 꾸미기 저장, AI 주간 분석 등 백엔드·인증·영속 저장 전반
+- `/lessons`, `/practice`, `/growth` 등 스텁 이외의 본 기능 화면
+
+## 베타 테스트 신청
+
+[Google Forms — 베타 테스트 신청](https://forms.gle/N22QA7gsP7PMkiPg6)  
+(앱 내 링크도 동일 URL을 사용하며, 새 탭에서 열립니다.)
+
+## 설치 및 실행
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000) 을 엽니다.  
+`/home` 은 [http://localhost:3000/home](http://localhost:3000/home) 입니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+기타 스크립트: `npm run lint`, `npm run build`, `npm run start`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 개발 과정 (Figma MCP · AGENTS.md · Skills)
 
-## Learn More
+- **Figma MCP:** 스타일 가이드·Hi-Fi 프레임에서 색·타입·레이아웃 값을 확인한 뒤 구현했습니다. 디자인 토큰은 추측하지 않고 Figma·`globals.css`를 기준으로 맞춥니다.
+- **AGENTS.md:** Next.js 프로젝트 규칙, 레슨노트 개발 범위·승인 절차, 반응형·QA 게이트를 따릅니다.
+- **Skills:** `.cursor/skills`의 `responsive-design`, `ui-qa` 등으로 반응형·검수 절차를 공유했습니다.
 
-To learn more about Next.js, take a look at the following resources:
+## 배포
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**배포 URL:** _(배포 후 기재 예정)_
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 라이선스·출처
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+랜딩 페이지 넘김 엔진은 MIT 라이선스 템플릿을 변형했습니다. 자세한 내용은 저장소 루트의 `THIRD_PARTY_NOTICES.md`를 참고하세요.

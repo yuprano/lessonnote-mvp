@@ -25,9 +25,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "레슨노트",
+  title: "레슨노트 | 배움과 연습, 그리고 나의 성장",
   description:
-    "레슨에서 배운 내용을 혼자 연습할 때도 이어가고, 다음 레슨까지 연결하는 나만의 기록장.",
+    "레슨에서 배운 내용과 혼자 연습하는 과정을 연결하고, 보이지 않던 나의 성장을 발견하는 기록 서비스.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
