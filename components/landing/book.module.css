@@ -777,25 +777,42 @@
   }
 }
 
+.sheetInnerNote {
+  justify-content: flex-start;
+  gap: 0;
+  overflow-y: hidden;
+  padding-top: clamp(8px, 2%, 14px);
+  padding-bottom: clamp(16px, 3%, 24px);
+  --note-caption-h: clamp(1.25rem, 3.2vh, 1.6rem);
+  --note-photo-ar: 0.462085308;
+  --note-photo-pad: 12px;
+  --note-bottom-stack-h: 44px;
+}
+
+.sheetInnerNote .notePage {
+  flex: 1 1 0;
+  height: 100%;
+}
+
 /* —— STEP 05-04 레슨노트 · 연습노트 —— */
 
 .notePage {
   position: relative;
   z-index: 2;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
   width: 100%;
   min-height: 0;
-  gap: clamp(2px, 0.5%, 6px);
+  gap: 0;
 }
 
 .noteIntro {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(2px, 0.45%, 5px);
+  gap: clamp(3px, 0.5%, 6px);
+  margin-bottom: clamp(6px, 1.4%, 10px);
 }
 
 .noteBrand {
@@ -825,22 +842,57 @@
   color: var(--ln-chrome-muted);
 }
 
-.noteVisual {
+.notePhotoZone {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
-  margin-top: 0;
   display: flex;
-  align-items: stretch;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(2px, 0.6%, 6px);
+  container-type: size;
 }
 
-.notePhotoFrame {
+.notePhotoZoneLesson,
+.notePhotoZonePractice {
+  --note-caption-h: clamp(1.25rem, 3.2vh, 1.6rem);
+}
+
+.notePolaroidWrap {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   width: 100%;
   max-width: 100%;
+  margin: 0 auto;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.notePhotoStage {
+  flex: 0 0 auto;
+  width: min(
+    100cqw,
+    calc((100cqh - var(--note-caption-h, 0px)) * var(--note-photo-ar) + var(--note-photo-pad))
+  );
+  max-width: 100cqw;
+  max-height: calc(100cqh - var(--note-caption-h, 0px));
+  aspect-ratio: 390 / 844;
+  height: auto;
+  margin: 0 auto;
+}
+
+.notePhotoZonePractice .notePolaroidWrap {
+  flex: 1 1 0;
+}
+
+.noteCaptionSpacer {
+  flex: 0 0 var(--note-caption-h);
+  width: 100%;
+  pointer-events: none;
 }
 
 .noteStep {
@@ -869,21 +921,18 @@
   }
 }
 
-.notePhotoStep {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  margin: 0 auto;
-}
-
 .notePolaroid {
   margin: 0;
-  padding: clamp(5px, 1%, 7px);
+  padding: 6px;
+  box-sizing: border-box;
   background: #fff;
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--ln-ink) 5%, transparent),
     0 6px 14px color-mix(in srgb, var(--ln-ink) 10%, transparent);
   line-height: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 390 / 844;
 }
 
 .notePolaroidTiltL {
@@ -897,10 +946,8 @@
 .notePhoto {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: min(72dvh, 27.5rem);
-  object-fit: contain;
-  object-position: top center;
+  height: 100%;
+  object-fit: fill;
 }
 
 .noteTapeOnPhoto {
@@ -908,9 +955,9 @@
   z-index: 4;
   top: 0;
   left: 50%;
-  translate: -50% -42%;
-  width: min(40%, 7rem);
-  max-width: 7rem;
+  translate: -50% -55%;
+  width: 42%;
+  max-width: 5.25rem;
   pointer-events: none;
 }
 
@@ -923,51 +970,51 @@
     0 1px 0 color-mix(in srgb, var(--ln-ink) 10%, transparent),
     inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
   transform: rotate(-1.5deg);
-  border-radius: 1px;
+  clip-path: polygon(
+    0% 45%,
+    1.5% 18%,
+    3% 52%,
+    4.5% 22%,
+    6% 48%,
+    0% 72%,
+    0% 100%,
+    100% 100%,
+    100% 38%,
+    98.5% 62%,
+    97% 28%,
+    95.5% 55%,
+    94% 20%,
+    100% 8%,
+    100% 0%,
+    0% 0%
+  );
 }
 
-.notePencilArrow {
-  display: block;
+.noteMemoBelow {
+  flex: 0 0 var(--note-caption-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  opacity: 0.94;
-}
-
-.noteArrowLesson {
-  position: absolute;
-  z-index: 5;
-  right: clamp(-6%, -2%, 0%);
-  bottom: clamp(22%, 26%, 32%);
-  width: clamp(2.75rem, 18%, 3.75rem);
+  padding-top: clamp(1px, 0.4%, 4px);
   pointer-events: none;
 }
 
-.noteArrowLesson .notePencilArrow {
-  transform: rotate(58deg) scaleX(-1);
-}
-
-.noteArrowPractice {
-  position: absolute;
-  z-index: 5;
-  left: clamp(-8%, -4%, -1%);
-  top: clamp(10%, 14%, 18%);
-  width: clamp(2.5rem, 16%, 3.5rem);
-  pointer-events: none;
-}
-
-.noteArrowPractice .notePencilArrow {
-  transform: rotate(-118deg);
-}
-
-.noteMemoLesson {
+.notePostItOverlap {
   position: absolute;
   z-index: 6;
-  right: clamp(-2%, 0%, 4%);
-  bottom: clamp(1%, 2%, 5%);
-  max-width: min(78%, 10rem);
+  right: clamp(0px, 1%, 4px);
+  bottom: clamp(10%, 14%, 18%);
+  max-width: min(46%, 5.25rem);
   pointer-events: none;
+}
+
+.noteBottomStack {
+  flex: 0 0 auto;
+  min-height: var(--note-bottom-stack-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .noteHandMemo {
@@ -980,35 +1027,17 @@
   transform: rotate(-3deg);
 }
 
-.noteSparkleWrap {
-  position: absolute;
-  z-index: 6;
-  left: clamp(2%, 5%, 8%);
-  top: clamp(14%, 18%, 22%);
-  pointer-events: none;
-}
-
-.noteSparkle {
-  color: color-mix(in srgb, var(--ln-ink) 55%, #e9d999);
-  opacity: 0.65;
-  transform: rotate(8deg) scale(0.92);
-}
-
-.notePostItStep {
-  position: absolute;
-  z-index: 6;
-  left: clamp(2%, 4%, 8%);
-  bottom: clamp(26%, 30%, 36%);
-  max-width: min(52%, 6.75rem);
-  pointer-events: none;
+.noteCtaSpacer {
+  width: 1px;
+  min-height: 44px;
 }
 
 .notePostIt {
   margin: 0;
-  padding: 0.5rem 0.62rem 0.55rem;
+  padding: 0.45rem 0.55rem 0.5rem;
   background: #f3e9b6;
   box-shadow: 0 2px 5px color-mix(in srgb, var(--ln-ink) 8%, transparent);
-  transform: rotate(2deg);
+  transform: rotate(2.5deg);
 }
 
 .notePostItText {
@@ -1027,16 +1056,17 @@
   display: block;
 }
 
-.noteRight {
-  gap: clamp(2px, 0.5%, 6px);
-  padding-bottom: clamp(26px, 5%, 34px);
+.noteCtaRow {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 0;
 }
 
 .noteNextStep {
-  position: absolute;
-  z-index: 7;
-  right: 0;
-  bottom: clamp(12px, 2.5%, 18px);
+  flex: 0 0 auto;
   margin: 0;
   padding: 0;
 }

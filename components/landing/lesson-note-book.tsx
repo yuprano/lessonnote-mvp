@@ -434,7 +434,7 @@ export function LessonNoteBook() {
         <div
           className={`${styles.sheetInner}${side ? ` ${styles.sheetInnerRight}` : ""}${
             sp === 0 || sp === 1 ? ` ${styles.sheetInnerDiary}` : ""
-          }`}
+          }${sp === 1 ? ` ${styles.sheetInnerNote}` : ""}`}
         >
           {renderSpread(sp, side)}
         </div>
