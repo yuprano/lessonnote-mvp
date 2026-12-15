@@ -13,6 +13,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import styles from "./book.module.css"
 import { ConcernsLeftPage, ConcernsRightPage } from "./spread-concerns"
 import { LessonLeftPage, PracticeRightPage } from "./spread-lesson-practice"
+import {
+  NextLessonLeftPage,
+  NextLessonRightPage,
+  PREP_QUESTIONS,
+} from "./spread-next-lesson"
 import { routes } from "@/lib/routes"
 
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
@@ -70,6 +75,27 @@ function setLeafInert(el: HTMLElement | null, inert: boolean) {
   else el.removeAttribute("inert")
 }
 
+function faceCount(leaf: HTMLElement) {
+  return leaf.querySelectorAll(`:scope > .${styles.face}`).length
+}
+
+function syncLeafFacePointer(leaf: HTMLElement, buried: boolean, showBack: boolean) {
+  const faces = leaf.querySelectorAll(`:scope > .${styles.face}`)
+  if (faces.length < 2) {
+    if (faces[0]) (faces[0] as HTMLElement).style.pointerEvents = buried ? "none" : "auto"
+    return
+  }
+  const front = faces[0] as HTMLElement
+  const back = faces[1] as HTMLElement
+  if (buried) {
+    front.style.pointerEvents = "none"
+    back.style.pointerEvents = "none"
+    return
+  }
+  front.style.pointerEvents = showBack ? "none" : "auto"
+  back.style.pointerEvents = showBack ? "auto" : "none"
+}
+
 export function LessonNoteBook() {
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const scrollerRef = React.useRef<HTMLDivElement | null>(null)
@@ -82,11 +108,27 @@ export function LessonNoteBook() {
   const pending = React.useRef({ to: 0, at: -1e9 })
   const state = React.useRef({ t: 0, c: 0, opened: false, idx: -1 })
 
-  const [single, setSingle] = React.useState(false)
+  /** 모바일 우선 — SSR·첫 렌더와 단면 turns를 맞춰 하단 네비 하이드레이션 불일치 방지 */
+  const [single, setSingle] = React.useState(true)
   const [size, setSize] = React.useState({ w: 0, h: 0, x: 0, y: 0 })
   const [reduced, setReduced] = React.useState(false)
   const [idx, setIdx] = React.useState(0)
   const [ready, setReady] = React.useState(false)
+  const [prepSelected, setPrepSelected] = React.useState(() => PREP_QUESTIONS.map(() => false))
+  const [prepShareComplete, setPrepShareComplete] = React.useState(false)
+
+  const togglePrepQuestion = React.useCallback((index: number) => {
+    setPrepSelected((prev) => {
+      const next = [...prev]
+      next[index] = !next[index]
+      return next
+    })
+    setPrepShareComplete(false)
+  }, [])
+
+  const completePrepShare = React.useCallback(() => {
+    setPrepShareComplete(true)
+  }, [])
 
   const turns = single ? N * 2 - 1 : N - 1
   const leafCount = turns > 0 ? (single ? N * 2 - 1 : N - 1) : 0
@@ -146,6 +188,8 @@ export function LessonNoteBook() {
     const raw = s.opened ? s.t : 0
     const t = reduced ? Math.round(raw) : raw
     const leaves = leafRefs.current
+    /** 단면 모드 마지막 쪽(p.6 등)은 base에만 그리므로, 끝에서 leaf hit 영역이 base를 가리지 않게 한다 */
+    const singleOnBase = single && turns > 0 && t >= turns - 0.02
 
     for (let i = 0; i < leafCount; i++) {
       const el = leaves[i]
@@ -154,9 +198,14 @@ export function LessonNoteBook() {
       const lift = Math.sin(p * Math.PI)
       el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg)`
       el.style.zIndex = String(p > 0 && p < 1 ? 900 : p >= 1 ? 100 + i : 600 - i)
-      const visible = Math.abs(t - i - 0.5) < 2
+      const visible = !singleOnBase && Math.abs(t - i - 0.5) < 2
       el.style.visibility = visible ? "visible" : "hidden"
       setLeafInert(el, !visible)
+      /** 양면: 묻힌 leaf·뒷면 표시 시 앞면(연습 폴라로id 등)이 보이지 않아도 클릭을 가로채는 문제 방지 */
+      const buriedDual = !single && p >= 0.999 && t > i + 1
+      const showBack = !single && faceCount(el) >= 2 && p >= 0.5
+      el.style.pointerEvents = buriedDual || !visible ? "none" : "auto"
+      syncLeafFacePointer(el, buriedDual, showBack)
       el.style.setProperty("--ln-lift", lift.toFixed(3))
       const shades = el.querySelectorAll(`:scope > .${styles.face} > .${styles.shade}`)
       if (shades[0]) (shades[0] as HTMLElement).style.opacity = (p * 0.85).toFixed(3)
@@ -167,6 +216,7 @@ export function LessonNoteBook() {
       const baseVisible = t > leafCount - 2.2
       baseRef.current.style.visibility = baseVisible ? "visible" : "hidden"
       setLeafInert(baseRef.current, !baseVisible)
+      baseRef.current.style.pointerEvents = baseVisible ? "auto" : "none"
     }
 
     const cover = coverRef.current
@@ -401,6 +451,34 @@ export function LessonNoteBook() {
       )
     }
 
+    if (sp === 2) {
+      const spreadBase = {
+        active: animate,
+        reduced,
+        selected: prepSelected,
+        onToggleQuestion: togglePrepQuestion,
+      }
+      return (
+        <>
+          {isLeft ? (
+            <NextLessonLeftPage {...spreadBase} />
+          ) : (
+            <NextLessonRightPage
+              {...spreadBase}
+              shareComplete={prepShareComplete}
+              onShare={completePrepShare}
+            />
+          )}
+          <span
+            className={styles.folioNum}
+            style={isLeft ? { left: "6%" } : { right: "6%" }}
+          >
+            {folio(sp, side)}
+          </span>
+        </>
+      )
+    }
+
     return (
       <>
         {isLeft ? (
@@ -433,8 +511,8 @@ export function LessonNoteBook() {
       <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
         <div
           className={`${styles.sheetInner}${side ? ` ${styles.sheetInnerRight}` : ""}${
-            sp === 0 || sp === 1 ? ` ${styles.sheetInnerDiary}` : ""
-          }${sp === 1 ? ` ${styles.sheetInnerNote}` : ""}`}
+            sp === 0 || sp === 1 || sp === 2 ? ` ${styles.sheetInnerDiary}` : ""
+          }${sp === 1 ? ` ${styles.sheetInnerNote}` : ""}${sp === 2 ? ` ${styles.sheetInnerPrep}` : ""}`}
         >
           {renderSpread(sp, side)}
         </div>
