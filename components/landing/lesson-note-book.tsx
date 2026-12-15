@@ -18,6 +18,11 @@ import {
   NextLessonRightPage,
   PREP_QUESTIONS,
 } from "./spread-next-lesson"
+import {
+  GrowthGardenLeftPage,
+  GrowthGardenRightPage,
+  GROWTH_REVIEW_ITEMS,
+} from "./spread-growth-garden"
 import { routes } from "@/lib/routes"
 
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
@@ -46,9 +51,12 @@ const SPREADS: SpreadContent[] = [
     body: "입시·재입시 준비 과정에서 레슨 기록과 연습 노트를 연결하는 체험 페이지입니다. 본문은 추후 Figma Hi-Fi에 맞춰 교체됩니다.",
   },
   {
-    heading: "앱 미리보기",
-    body: "지금은 페이지 넘김 엔진 단계입니다. 실제 홈·레슨 화면은 앱에서 확인할 수 있어요.",
-    showPreviewLink: true,
+    heading: "다음 레슨 준비",
+    body: "연습하면서 모은 질문을 다음 레슨에 전해요.",
+  },
+  {
+    heading: "나의 성장 정원",
+    body: "한 주 한 주 쌓인 기록이 꽃이 되어 피어나요.",
   },
 ]
 
@@ -116,6 +124,10 @@ export function LessonNoteBook() {
   const [ready, setReady] = React.useState(false)
   const [prepSelected, setPrepSelected] = React.useState(() => PREP_QUESTIONS.map(() => false))
   const [prepShareComplete, setPrepShareComplete] = React.useState(false)
+  const [gardenComplete, setGardenComplete] = React.useState(false)
+  const [growthReviewChecked, setGrowthReviewChecked] = React.useState(() =>
+    GROWTH_REVIEW_ITEMS.map(() => false),
+  )
 
   const togglePrepQuestion = React.useCallback((index: number) => {
     setPrepSelected((prev) => {
@@ -128,6 +140,18 @@ export function LessonNoteBook() {
 
   const completePrepShare = React.useCallback(() => {
     setPrepShareComplete(true)
+  }, [])
+
+  const completeGardenReveal = React.useCallback(() => {
+    setGardenComplete(true)
+  }, [])
+
+  const toggleGrowthReview = React.useCallback((index: number) => {
+    setGrowthReviewChecked((prev) => {
+      const next = [...prev]
+      next[index] = !next[index]
+      return next
+    })
   }, [])
 
   const turns = single ? N * 2 - 1 : N - 1
@@ -479,6 +503,35 @@ export function LessonNoteBook() {
       )
     }
 
+    if (sp === 3) {
+      const gardenBase = {
+        active: animate,
+        reduced,
+        gardenComplete,
+        onGardenComplete: completeGardenReveal,
+      }
+      return (
+        <>
+          {isLeft ? (
+            <GrowthGardenLeftPage
+              active={gardenBase.active}
+              reduced={gardenBase.reduced}
+              reviewChecked={growthReviewChecked}
+              onToggleReview={toggleGrowthReview}
+            />
+          ) : (
+            <GrowthGardenRightPage {...gardenBase} />
+          )}
+          <span
+            className={styles.folioNum}
+            style={isLeft ? { left: "6%" } : { right: "6%" }}
+          >
+            {folio(sp, side)}
+          </span>
+        </>
+      )
+    }
+
     return (
       <>
         {isLeft ? (
@@ -511,8 +564,10 @@ export function LessonNoteBook() {
       <div className={styles.sheet} style={{ left: side ? "-100%" : 0 }}>
         <div
           className={`${styles.sheetInner}${side ? ` ${styles.sheetInnerRight}` : ""}${
-            sp === 0 || sp === 1 || sp === 2 ? ` ${styles.sheetInnerDiary}` : ""
-          }${sp === 1 ? ` ${styles.sheetInnerNote}` : ""}${sp === 2 ? ` ${styles.sheetInnerPrep}` : ""}`}
+            sp === 0 || sp === 1 || sp === 2 || sp === 3 ? ` ${styles.sheetInnerDiary}` : ""
+          }${sp === 1 ? ` ${styles.sheetInnerNote}` : ""}${sp === 2 ? ` ${styles.sheetInnerPrep}` : ""}${
+            sp === 3 ? ` ${styles.sheetInnerGarden}` : ""
+          }`}
         >
           {renderSpread(sp, side)}
         </div>

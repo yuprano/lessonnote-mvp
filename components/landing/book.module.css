@@ -782,6 +782,16 @@
     transform: none;
     animation: none !important;
   }
+
+  .growthSticker[data-visible="true"] {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+    animation: none !important;
+  }
+
+  .growthRightMemo[data-visible="true"] {
+    opacity: 1;
+  }
 }
 
 .sheetInnerNote {
@@ -1442,4 +1452,303 @@
   font-weight: 400;
   line-height: 1.45;
   color: var(--ln-chrome-muted);
+}
+
+/* —— STEP 05-06 나의 성장 정원 —— */
+
+.sheetInnerGarden {
+  justify-content: flex-start;
+  gap: 0;
+  padding-top: clamp(8px, 2%, 14px);
+  /* padding-bottom는 .sheetInnerDiary와 동일 유지 — 하단 보드·여백 노출 */
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.growthPage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: clamp(6px, 1.4%, 10px);
+}
+
+.growthLeft {
+  gap: clamp(6px, 1.4%, 10px);
+}
+
+.growthRight {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.growthPage[data-reveal="true"] {
+  opacity: 1;
+}
+
+.growthLeftFlow {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1%, 8px);
+  padding-bottom: clamp(6px, 1.8%, 12px);
+}
+
+.growthWeeklyCard {
+  align-self: stretch;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: clamp(12px, 2.8%, 16px) clamp(12px, 3%, 18px) clamp(14px, 3.2%, 18px);
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--ln-ink) 8%, transparent);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ln-ink) 6%, transparent),
+    0 8px 22px color-mix(in srgb, var(--ln-ink) 9%, transparent);
+}
+
+.growthWeeklyTitle {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.9375rem, calc(var(--u, 10px) * 1.28), 1.0625rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ln-ink);
+}
+
+.growthStatCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 2%, 12px);
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ln-ink) 10%, transparent);
+}
+
+.growthStatCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.growthStatLabel {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.75rem, calc(var(--u, 10px) * 1), 0.8125rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ln-chrome-muted);
+}
+
+.growthStatValue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12rem;
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.1;
+  color: var(--ln-ink);
+}
+
+.growthStatNum {
+  font-size: clamp(1.375rem, calc(var(--u, 10px) * 2.05), 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.growthStatUnit {
+  font-size: clamp(0.8125rem, calc(var(--u, 10px) * 1.1), 0.9375rem);
+  font-weight: 500;
+  color: var(--ln-chrome-muted);
+}
+
+.growthWeeklySubheadRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.growthWeeklySubhead {
+  margin: 0;
+  font-family: var(--font-logo), var(--font-sans), sans-serif;
+  font-size: clamp(0.9375rem, calc(var(--u, 10px) * 1.22), 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ln-ink);
+}
+
+.growthReviewCount {
+  flex-shrink: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.75rem, calc(var(--u, 10px) * 1.02), 0.8125rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ln-chrome-muted);
+}
+
+.growthReviewList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.4%, 14px);
+}
+
+.growthReviewItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.growthReviewText {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(0.8125rem, calc(var(--u, 10px) * 1.08), 0.9375rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ln-ink);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.growthSproutDecor {
+  flex: 0 0 auto;
+  width: calc(var(--u, 10px) * 6.24);
+  max-height: min(9.5rem, 22vh);
+  height: auto;
+  object-fit: contain;
+  align-self: center;
+  margin: clamp(2px, 0.6%, 6px) auto clamp(4px, 1.2%, 10px);
+  transform: rotate(-8deg);
+  opacity: 0.96;
+}
+
+.growthPostItLine {
+  display: block;
+  line-height: 1.42;
+}
+
+.growthMemoStep {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: clamp(2px, 0.6%, 6px);
+}
+
+.growthMemoStep .concernsMemo {
+  align-self: flex-end;
+}
+
+.growthRightIntro {
+  flex: 0 0 auto;
+}
+
+.growthGardenStage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.growthGardenPlot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: clamp(9rem, 36vh, 14rem);
+  max-height: 100%;
+  margin: clamp(2px, 0.6%, 6px) 0;
+  overflow: hidden;
+  /* 상·하 여유 — 스티커가 플롯 경계·제목·포스트잇과 겹치지 않게 */
+  padding: 2% 3% 3%;
+  box-sizing: border-box;
+}
+
+.growthSticker {
+  position: absolute;
+  left: var(--g-left);
+  top: var(--g-top);
+  width: calc(var(--u, 10px) * var(--g-u, 6));
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(0.82);
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: 1;
+  will-change: opacity, transform;
+}
+
+.growthPage[data-garden-complete="true"] .growthSticker[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+  animation: none;
+}
+
+.growthPage[data-garden-playing="true"] .growthSticker[data-visible="true"] {
+  animation: gardenStickerIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--g-delay, 0ms);
+}
+
+.growthSticker[data-visible="false"] {
+  opacity: 0;
+  animation: none;
+}
+
+.growthSticker[data-kind="flower"][data-visible="true"] {
+  z-index: 2;
+}
+
+@keyframes gardenStickerIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(0.78);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--g-rot)) scale(1);
+  }
+}
+
+.growthRightMemo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.growthRightMemo[data-visible="true"] {
+  opacity: 1;
+}
+
+.growthRightMemo[data-garden-playing="true"][data-visible="true"] .concernsMemoText:not(.concernsMemoTextInstant) {
+  opacity: 0;
+  animation: gardenPostItIn 0.42s ease forwards;
+  animation-delay: 3820ms;
+}
+
+.growthRightMemo[data-visible="true"]:not([data-garden-playing="true"]) .concernsMemoText:not(.concernsMemoTextInstant),
+.growthPage[data-garden-complete="true"] .growthRightMemo[data-visible="true"] .concernsMemoText {
+  opacity: 1;
+}
+
+@keyframes gardenPostItIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
