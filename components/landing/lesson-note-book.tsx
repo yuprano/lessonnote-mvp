@@ -212,10 +212,16 @@ export function LessonNoteBook() {
     const raw = s.opened ? s.t : 0
     const t = reduced ? Math.round(raw) : raw
     const leaves = leafRefs.current
+    const pageIdx = single
+      ? clamp(Math.round(t), 0, turns)
+      : t >= s.idx
+        ? Math.floor(t + 0.12)
+        : Math.ceil(t - 0.12)
     /** 단면 모드 마지막 쪽(p.6 등)은 base에만 그리므로, 끝에서 leaf hit 영역이 base를 가리지 않게 한다 */
     const singleOnBase = single && turns > 0 && t >= turns - 0.02
     const focusLeaf =
       single && leafCount > 0 ? clamp(Math.round(t), 0, leafCount - 1) : -1
+    const dualSpreadSettled = !single && Math.abs(t - pageIdx) <= 0.12
 
     for (let i = 0; i < leafCount; i++) {
       const el = leaves[i]
@@ -226,13 +232,20 @@ export function LessonNoteBook() {
       el.style.zIndex = String(p > 0 && p < 1 ? 900 : p >= 1 ? 100 + i : 600 - i)
       const visible = !singleOnBase && Math.abs(t - i - 0.5) < 2
       el.style.visibility = visible ? "visible" : "hidden"
-      /** 양면: 묻힌 leaf·뒷면 표시 시 앞면(연습 폴라로id 등)이 보이지 않아도 클릭을 가로채는 문제 방지 */
-      const buriedDual = !single && p >= 0.999 && t > i + 1
+      /** 양면: folio 기준으로 완전히 넘긴 leaf만 묻음(t>pageIdx일 때 idx 지연으로 클릭 죽는 현상 방지) */
+      const buriedDual = !single && p >= 0.999 && pageIdx > i + 1
       const midFlip = p > 0.02 && p < 0.98
       const showBack = !single && faceCount(el) >= 2 && p >= 0.5
+      const leftOfSpread = !single && pageIdx > 0 && i === pageIdx - 1
+      const rightOfSpread = !single && i === pageIdx
+      const spreadCarrier = leftOfSpread || rightOfSpread
+      const onSpreadFace =
+        spreadCarrier && (leftOfSpread ? showBack : rightOfSpread && !showBack)
       const interactive = single
         ? visible && !singleOnBase && i === focusLeaf && !midFlip
-        : visible && !buriedDual && !midFlip
+        : dualSpreadSettled && spreadCarrier && onSpreadFace
+          ? visible && !buriedDual
+          : visible && !buriedDual && !midFlip
       setLeafInert(el, !interactive)
       el.style.pointerEvents = interactive ? "auto" : "none"
       syncLeafFacePointer(el, buriedDual || !interactive, showBack)
@@ -244,9 +257,12 @@ export function LessonNoteBook() {
 
     if (baseRef.current) {
       const baseVisible = t > leafCount - 2.2
+      const basePointer = single
+        ? baseVisible
+        : baseVisible && pageIdx >= turns - 0.02
       baseRef.current.style.visibility = baseVisible ? "visible" : "hidden"
-      setLeafInert(baseRef.current, !baseVisible)
-      baseRef.current.style.pointerEvents = baseVisible ? "auto" : "none"
+      setLeafInert(baseRef.current, !basePointer)
+      baseRef.current.style.pointerEvents = basePointer ? "auto" : "none"
     }
 
     const cover = coverRef.current
@@ -272,11 +288,6 @@ export function LessonNoteBook() {
       st.style.setProperty("--ln-prog", String(turns ? clamp(t / turns, 0, 1) : 0))
     }
 
-    const pageIdx = single
-      ? clamp(Math.round(t), 0, turns)
-      : t >= s.idx
-        ? Math.floor(t + 0.12)
-        : Math.ceil(t - 0.12)
     if (pageIdx !== s.idx && s.opened) {
       s.idx = pageIdx
       setIdx(pageIdx)
