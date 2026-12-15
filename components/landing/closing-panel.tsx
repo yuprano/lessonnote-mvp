@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { externalLinkTarget, externalLinks } from "@/lib/links"
 import { routes } from "@/lib/routes"
 import styles from "./book.module.css"
 
@@ -24,9 +25,16 @@ export function ClosingPanel({ id }: ClosingPanelProps) {
         <br />
         잘해가는 과정을 발견하는 기록장.
       </p>
-      <p className={styles.closingLead}>오늘의 배움을 레슨노트에 담아보세요.</p>
+      <p className={styles.closingLead}>레슨노트의 첫 번째 사용자가 되어보세요.</p>
       <div className={styles.closingActions}>
-        <Link className={styles.closingCtaPrimary} href={routes.home}>
+        <a
+          className={styles.closingCtaPrimary}
+          href={externalLinks.betaTestApplication}
+          {...externalLinkTarget}
+        >
+          베타 테스트 신청하기
+        </a>
+        <Link className={styles.closingCtaSecondary} href={routes.home}>
           레슨노트 미리보기
         </Link>
       </div>

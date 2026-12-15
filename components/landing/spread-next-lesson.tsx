@@ -104,7 +104,7 @@ export function NextLessonLeftPage({
 
       <PrepStep step={2} reduced={reduced} active={active} className={styles.nextMemoStep}>
         <aside className={styles.concernsMemo} onPointerDown={stopFlip}>
-          <span className={styles.concernsMemoText}>물어보고 싶은 질문을 골라 봐!</span>
+          <span className={styles.concernsMemoText}>물어보고 싶은 질문을 골라요!</span>
         </aside>
       </PrepStep>
     </div>

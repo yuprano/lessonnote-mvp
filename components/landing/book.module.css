@@ -120,15 +120,16 @@
 .previewLink {
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
+  flex-shrink: 0;
+  padding: 8px clamp(10px, 2.5vw, 14px);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card);
   color: var(--foreground);
   text-decoration: none;
-  font-size: 0.8125rem;
+  font-size: clamp(0.6875rem, 2.8vw, 0.8125rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
   transition: background 0.25s, color 0.25s, border-color 0.25s;
@@ -2042,6 +2043,25 @@
 
 .closingCtaPrimary:hover {
   background: color-mix(in srgb, var(--foreground) 88%, white);
+}
+
+.closingCtaSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--foreground);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.closingCtaSecondary:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 
 .closingReplayHint {

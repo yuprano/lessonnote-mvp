@@ -23,6 +23,7 @@ import {
   GrowthGardenRightPage,
   GROWTH_REVIEW_ITEMS,
 } from "./spread-growth-garden"
+import { externalLinkTarget, externalLinks } from "@/lib/links"
 import { routes } from "@/lib/routes"
 import { ClosingPanel } from "./closing-panel"
 
@@ -45,11 +46,11 @@ type SpreadContent = {
 const SPREADS: SpreadContent[] = [
   {
     heading: "잘해가는 과정을 기록해요",
-    body: "레슨에서 배운 내용을 혼자 연습할 때도 이어갈 수 있도록, 나만의 레슨노트에 차곡차곡 남겨 보세요. (임시 문구)",
+    body: "레슨에서 배운 내용을 혼자 연습할 때도 이어갈 수 있어요. 나만의 레슨노트에 차곡차곡 남겨요.",
   },
   {
     heading: "레슨 · 연습을 한곳에",
-    body: "입시·재입시 준비 과정에서 레슨 기록과 연습 노트를 연결하는 체험 페이지입니다. 본문은 추후 Figma Hi-Fi에 맞춰 교체됩니다.",
+    body: "입시·재입시 준비 과정에서 레슨 기록과 연습 노트를 한곳에서 이어가 보는 체험이에요.",
   },
   {
     heading: "다음 레슨 준비",
@@ -693,9 +694,13 @@ export function LessonNoteBook() {
           <span className={styles.markTitle}>레슨노트</span>
           <span className={styles.markSub}>체험판</span>
         </div>
-        <Link className={styles.previewLink} href={routes.home}>
-          /home 미리보기
-        </Link>
+        <a
+          className={styles.previewLink}
+          href={externalLinks.betaTestApplication}
+          {...externalLinkTarget}
+        >
+          베타 테스트 신청하기
+        </a>
       </header>
       <div className={styles.closingCluster}>
         <div className={styles.closingBookCol}>
@@ -731,9 +736,13 @@ export function LessonNoteBook() {
               <span className={styles.markTitle}>레슨노트</span>
               <span className={styles.markSub}>체험판</span>
             </div>
-            <Link className={styles.previewLink} href={routes.home}>
-              /home 미리보기
-            </Link>
+            <a
+              className={styles.previewLink}
+              href={externalLinks.betaTestApplication}
+              {...externalLinkTarget}
+            >
+              베타 테스트 신청하기
+            </a>
           </header>
 
           <div className={styles.viewport3d}>
@@ -792,7 +801,7 @@ export function LessonNoteBook() {
               <div className={styles.navNextWrap}>
                 {idx >= turns && !showClosing ? (
                   <p className={styles.navCoachBubble} aria-hidden>
-                    여기를 눌러보세요!
+                    여기를 눌러 보아요!
                   </p>
                 ) : null}
                 <button
