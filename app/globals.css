@@ -75,24 +75,24 @@
   html에 dark 클래스를 붙이지 않으면 어두운 화면으로 바뀌지 않습니다.
 */
 :root {
-  --background: #fcfbf7;
+  --background: #f7f7f3;
   --foreground: #292720;
   --card: #ffffff;
   --card-foreground: #292720;
   --popover: #ffffff;
   --popover-foreground: #292720;
-  --primary: #326449;
+  --primary: #292720;
   --primary-foreground: #ffffff;
   --secondary: #ffffff;
   --secondary-foreground: #292720;
-  --muted: #fcfbf7;
+  --muted: #f7f7f3;
   --muted-foreground: #6f706a;
-  --accent: #eaf1eb;
-  --accent-foreground: #326449;
+  --accent: #ecebe6;
+  --accent-foreground: #292720;
   --destructive: #b4473d;
   --border: #dcddd5;
   --input: #dcddd5;
-  --ring: #326449;
+  --ring: #292720;
   --disabled: #dee0d9;
   --disabled-foreground: #707570;
   --kakao: #fee500;
@@ -118,12 +118,12 @@
   --home-cover-height: 390px;
   --sidebar: #ffffff;
   --sidebar-foreground: #292720;
-  --sidebar-primary: #326449;
+  --sidebar-primary: #292720;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf1eb;
-  --sidebar-accent-foreground: #326449;
+  --sidebar-accent: #ecebe6;
+  --sidebar-accent-foreground: #292720;
   --sidebar-border: #dcddd5;
-  --sidebar-ring: #326449;
+  --sidebar-ring: #292720;
 }
 
 @media (min-width: 768px) {

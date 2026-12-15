@@ -39,7 +39,7 @@ function ShortcutIcon({
   return (
     <span className="relative size-6 shrink-0">
       <span
-        className="absolute block bg-primary"
+        className="absolute block bg-foreground"
         style={{
           width: icon.width,
           height: icon.height,
@@ -109,10 +109,10 @@ export function RecordShortcuts() {
             <Link
               key={shortcut.label}
               href={shortcut.href}
-              className="flex h-[var(--home-shortcut-height)] min-h-[44px] w-full items-center gap-3 rounded-control border border-primary bg-card px-4 no-underline md:h-[var(--home-shortcut-wide-height)] md:min-h-[44px] md:w-[180px] md:shrink-0 md:flex-col md:justify-center md:gap-2 md:px-4"
+              className="flex h-[var(--home-shortcut-height)] min-h-[44px] w-full items-center gap-3 rounded-control border border-border bg-card px-4 no-underline md:h-[var(--home-shortcut-wide-height)] md:min-h-[44px] md:w-[180px] md:shrink-0 md:flex-col md:justify-center md:gap-2 md:px-4"
             >
               <ShortcutIcon icon={shortcut.icon} />
-              <span className="min-w-0 flex-1 text-left text-sm font-bold text-primary md:flex-none md:text-center">
+              <span className="min-w-0 flex-1 text-left text-sm font-bold text-foreground md:flex-none md:text-center">
                 {shortcut.label}
               </span>
               <Image

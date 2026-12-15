@@ -133,17 +133,24 @@ export function SideNav({
       >
         <Link
           href={routes.profile}
-          className="size-11 shrink-0 border-0 bg-transparent p-0"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-[#ecebe6] p-0"
           aria-label="프로필"
         >
-          <Image
-            className="block"
-            src="/home/profile-empty.svg"
-            alt=""
-            width={44}
-            height={44}
-            style={{ width: 44, height: 44 }}
-          />
+          <svg
+            className="block size-11"
+            viewBox="0 0 44 44"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+          >
+            <path
+              d="M22.2368 13.0016C24.4947 12.9437 25.9421 14.3911 25.9421 16.5911C25.9421 18.7332 24.4947 20.1806 22.2947 20.1806C20.0947 20.1806 18.6474 18.7332 18.6474 16.5911C18.6474 14.449 20.0947 13.0595 22.2368 13.0016ZM15 29.9648C15.1158 25.7385 18.1842 22.7858 22.2368 22.7858C26.2895 22.7858 29.3579 25.7385 29.4737 29.9648C24.6684 30.428 19.8053 30.428 15 29.9648Z"
+              stroke="#292720"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </Link>
         {expanded ? (
           <span className="text-sm text-foreground">민서님</span>
