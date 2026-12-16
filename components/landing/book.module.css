@@ -35,6 +35,16 @@
   width: 100%;
 }
 
+.single .root {
+  overscroll-behavior: none;
+  max-height: 100dvh;
+}
+
+.single .scroller {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+
 .stage {
   position: sticky;
   top: 0;
@@ -315,6 +325,11 @@
   /* 모바일 단면: 하위 leaf·under 규칙용 */
 }
 
+.single .stage {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
 .single .underL {
   display: none;
 }
@@ -487,11 +502,14 @@
 
 .single .gutterL,
 .single .gutterR {
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--foreground) 10%, transparent),
-    transparent 10%
-  );
+  display: none;
+}
+
+.single .sheetInner {
+  transform: translateZ(0.1px);
+  -webkit-transform: translateZ(0.1px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .shade {
@@ -1766,10 +1784,29 @@
 }
 
 .growthRightIntro {
+  position: relative;
+  z-index: 3;
   flex: 0 0 auto;
+  isolation: isolate;
+}
+
+.growthRightIntroLive {
+  transform: translateZ(0.2px);
+  -webkit-transform: translateZ(0.2px);
+  opacity: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.growthRightIntroLive .noteBrand,
+.growthRightIntroLive .noteTitle,
+.growthRightIntroLive .noteLead {
+  opacity: 1;
 }
 
 .growthGardenStage {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -1783,6 +1820,8 @@
   --garden-grass-opacity: 0.64;
   --garden-meadow-scale: 1.12;
   position: relative;
+  isolation: isolate;
+  contain: paint;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -1807,6 +1846,9 @@
   opacity: 0;
   transform: scale(0.97);
   transform-origin: center center;
+}
+
+.growthPage[data-garden-playing="true"] .growthGardenGrass[data-visible="true"] {
   will-change: opacity, transform;
 }
 
@@ -1870,6 +1912,9 @@
   transform-origin: center center;
   pointer-events: none;
   z-index: 1;
+}
+
+.growthPage[data-garden-playing="true"] .growthSticker[data-visible="true"] {
   will-change: opacity, transform;
 }
 

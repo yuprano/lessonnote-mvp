@@ -150,9 +150,9 @@ export function GrowthGardenRightPage({
   gardenComplete,
   onGardenComplete,
 }: GrowthGardenSpreadProps) {
-  const reveal = reduced || active || gardenComplete
-  const settled = reduced || gardenComplete
-  const playing = active && !settled
+  const reveal = reduced || active
+  const settled = reduced || (active && gardenComplete)
+  const playing = active && !reduced && !settled
 
   React.useEffect(() => {
     if (reduced && active && !gardenComplete) {
@@ -168,7 +168,7 @@ export function GrowthGardenRightPage({
     return () => window.clearTimeout(id)
   }, [playing, onGardenComplete])
 
-  const stickerInView = settled || playing
+  const stickerInView = active && (playing || settled)
 
   return (
     <div
@@ -178,7 +178,9 @@ export function GrowthGardenRightPage({
       data-garden-playing={playing ? "true" : "false"}
       style={{ "--garden-postit-delay": `${GARDEN_POST_IT_DELAY_MS}ms` } as React.CSSProperties}
     >
-      <header className={`${styles.noteIntro} ${styles.growthRightIntro}`}>
+      <header
+        className={`${styles.noteIntro} ${styles.growthRightIntro}${active ? ` ${styles.growthRightIntroLive}` : ""}`}
+      >
         <p className={styles.noteBrand} lang="en">
           MY GROWTH GARDEN
         </p>
@@ -236,7 +238,7 @@ export function GrowthGardenRightPage({
       <div className={styles.growthMemoStep}>
         <aside
           className={`${styles.concernsMemo} ${styles.growthRightMemo}`}
-          data-visible={settled || playing ? "true" : "false"}
+          data-visible={active && (settled || playing) ? "true" : "false"}
           data-garden-playing={playing ? "true" : "false"}
           onPointerDown={stopFlip}
         >

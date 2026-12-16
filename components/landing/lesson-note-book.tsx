@@ -10,6 +10,7 @@ import * as React from "react"
 import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { ScrollToPlugin } from "gsap/ScrollToPlugin"
 import styles from "./book.module.css"
 import { ConcernsLeftPage, ConcernsRightPage } from "./spread-concerns"
 import { LessonLeftPage, PracticeRightPage } from "./spread-lesson-practice"
@@ -30,11 +31,37 @@ import { ClosingPanel } from "./closing-panel"
 const COVER_LABEL_SRC = "/landing/lessonnote-cover-sketch.svg"
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger)
+  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
+}
+
+const TURN_SCROLL_DURATION = 0.9
+const TURN_PENDING_MS = 950
+
+function currentTurn(
+  state: React.MutableRefObject<{ t: number }>,
+  pending: React.MutableRefObject<{ to: number; at: number }>,
+) {
+  const pend = pending.current
+  return performance.now() - pend.at < TURN_PENDING_MS ? pend.to : Math.round(state.current.t)
 }
 
 function clamp(n: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, n))
+}
+
+function touchScrollableAncestor(
+  root: HTMLElement,
+  target: EventTarget | null,
+): HTMLElement | null {
+  let node = target instanceof HTMLElement ? target : null
+  while (node && node !== root) {
+    const oy = getComputedStyle(node).overflowY
+    if ((oy === "auto" || oy === "scroll") && node.scrollHeight > node.clientHeight + 2) {
+      return node
+    }
+    node = node.parentElement
+  }
+  return null
 }
 
 type SpreadContent = {
@@ -146,8 +173,11 @@ export function LessonNoteBook() {
   const coverRef = React.useRef<HTMLDivElement | null>(null)
   const baseRef = React.useRef<HTMLDivElement | null>(null)
   const stRef = React.useRef<ScrollTrigger | null>(null)
+  const scrollTweenRef = React.useRef<gsap.core.Tween | null>(null)
   const pending = React.useRef({ to: 0, at: -1e9 })
   const state = React.useRef({ t: 0, c: 0, opened: false, idx: -1 })
+  /** p.8 정원을 한 번 끝까지 본 뒤 재진입 시 즉시 표시(다른 페이지에는 complete 상태가 새지 않음) */
+  const [gardenRevealDone, setGardenRevealDone] = React.useState(false)
 
   /** 모바일 우선 — SSR·첫 렌더와 단면 turns를 맞춰 하단 네비 하이드레이션 불일치 방지 */
   const [single, setSingle] = React.useState(true)
@@ -177,6 +207,7 @@ export function LessonNoteBook() {
   }, [])
 
   const completeGardenReveal = React.useCallback(() => {
+    setGardenRevealDone(true)
     setGardenComplete(true)
   }, [])
 
@@ -191,6 +222,11 @@ export function LessonNoteBook() {
   const turns = single ? N * 2 - 1 : N - 1
   const leafCount = turns > 0 ? (single ? N * 2 - 1 : N - 1) : 0
   const spreadOf = (i: number) => (single ? Math.floor(i / 2) : i)
+  const gardenRightIdx = single ? turns : -1
+
+  const gardenRightActive = single ? idx === gardenRightIdx : spreadOf(idx) === N - 1
+  const gardenCompleteForRight =
+    gardenRightActive && (gardenComplete || gardenRevealDone)
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -215,10 +251,31 @@ export function LessonNoteBook() {
   React.useLayoutEffect(() => {
     const stage = stageRef.current
     if (!stage) return
+    let retry = 0
     const measure = () => {
-      const W = stage.clientWidth
-      const H = stage.clientHeight
-      const one = W < 760 || W / H < 0.95
+      let W = stage.clientWidth
+      let H = stage.clientHeight
+      if ((W < 2 || H < 2) && retry < 16) {
+        retry += 1
+        requestAnimationFrame(measure)
+        return
+      }
+      retry = 0
+      const vv = window.visualViewport
+      const one = W < 760 || (H > 0 && W / H < 0.95)
+      if (one && vv) {
+        const nextH = Math.round(vv.height)
+        const prevH = Math.round(parseFloat(stage.dataset.vvHeight || "0"))
+        if (!prevH || Math.abs(nextH - prevH) >= 12) {
+          stage.style.height = `${nextH}px`
+          stage.dataset.vvHeight = String(nextH)
+        }
+        W = stage.clientWidth
+        H = stage.clientHeight
+      } else if (!one) {
+        delete stage.dataset.vvHeight
+        stage.style.height = ""
+      }
       const top = 56
       const bot = 52
       const availW = W - (one ? 20 : 64)
@@ -238,7 +295,14 @@ export function LessonNoteBook() {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(stage)
-    return () => ro.disconnect()
+    const onViewport = () => measure()
+    window.visualViewport?.addEventListener("resize", onViewport)
+    window.addEventListener("resize", onViewport)
+    return () => {
+      ro.disconnect()
+      window.visualViewport?.removeEventListener("resize", onViewport)
+      window.removeEventListener("resize", onViewport)
+    }
   }, [])
 
   const apply = React.useCallback(() => {
@@ -253,22 +317,34 @@ export function LessonNoteBook() {
         : Math.ceil(t - 0.12)
     /** 단면 모드 마지막 쪽(p.6 등)은 base에만 그리므로, 끝에서 leaf hit 영역이 base를 가리지 않게 한다 */
     const singleOnBase = single && turns > 0 && t >= turns - 0.02
+    const coverReady = !single || s.c >= 0.995
     const focusLeaf =
       single && leafCount > 0 ? clamp(Math.round(t), 0, leafCount - 1) : -1
     const dualSpreadSettled = !single && Math.abs(t - pageIdx) <= 0.12
+    const flipA = Math.floor(t)
+    const flipB = Math.min(flipA + 1, Math.max(leafCount - 1, 0))
 
     for (let i = 0; i < leafCount; i++) {
       const el = leaves[i]
       if (!el) continue
       const p = 0.5 - 0.5 * Math.cos(clamp(t - i, 0, 1) * Math.PI)
       const lift = Math.sin(p * Math.PI)
-      el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg)`
+      const midFlipSingle = single && p > 0.02 && p < 0.98
+      el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg) translateZ(0.1px)`
       el.style.zIndex = String(p > 0 && p < 1 ? 900 : p >= 1 ? 100 + i : 600 - i)
-      const visible = !singleOnBase && Math.abs(t - i - 0.5) < 2
+      el.style.willChange = single && midFlipSingle ? "transform" : ""
+      const visible = coverReady
+        ? !singleOnBase &&
+          (single
+            ? midFlipSingle && flipA !== flipB
+              ? i === flipA || i === flipB
+              : i === focusLeaf
+            : Math.abs(t - i - 0.5) < 2)
+        : false
       el.style.visibility = visible ? "visible" : "hidden"
       /** 양면: folio 기준으로 완전히 넘긴 leaf만 묻음(t>pageIdx일 때 idx 지연으로 클릭 죽는 현상 방지) */
       const buriedDual = !single && p >= 0.999 && pageIdx > i + 1
-      const midFlip = p > 0.02 && p < 0.98
+      const midFlip = single ? midFlipSingle : p > 0.02 && p < 0.98
       const showBack = !single && faceCount(el) >= 2 && p >= 0.5
       const leftOfSpread = !single && pageIdx > 0 && i === pageIdx - 1
       const rightOfSpread = !single && i === pageIdx
@@ -285,15 +361,22 @@ export function LessonNoteBook() {
       syncLeafFacePointer(el, buriedDual || !interactive, showBack)
       el.style.setProperty("--ln-lift", lift.toFixed(3))
       const shades = el.querySelectorAll(`:scope > .${styles.face} > .${styles.shade}`)
-      if (shades[0]) (shades[0] as HTMLElement).style.opacity = (p * 0.85).toFixed(3)
-      if (shades[1]) (shades[1] as HTMLElement).style.opacity = ((1 - p) * 0.85).toFixed(3)
+      const shadeFront = single && !midFlipSingle ? 0 : p * 0.85
+      const shadeBack = single ? 0 : (1 - p) * 0.85
+      if (shades[0]) (shades[0] as HTMLElement).style.opacity = shadeFront.toFixed(3)
+      if (shades[1]) (shades[1] as HTMLElement).style.opacity = shadeBack.toFixed(3)
     }
 
     if (baseRef.current) {
-      const baseVisible = t > leafCount - 2.2
+      const baseVisible = coverReady
+        ? single
+          ? t >= turns - 0.02
+          : t > leafCount - 2.2
+        : false
       const basePointer = single
         ? baseVisible
         : baseVisible && pageIdx >= turns - 0.02
+      baseRef.current.style.transform = "translateZ(0.1px)"
       baseRef.current.style.visibility = baseVisible ? "visible" : "hidden"
       setLeafInert(baseRef.current, !basePointer)
       baseRef.current.style.pointerEvents = basePointer ? "auto" : "none"
@@ -305,7 +388,9 @@ export function LessonNoteBook() {
       cover.style.transform = `rotateY(${(-180 * c).toFixed(3)}deg)`
       cover.style.zIndex = String(c > 0 && c < 1 ? 950 : c >= 1 ? 50 : 1000)
       cover.style.setProperty("--ln-lift", Math.sin(c * Math.PI).toFixed(3))
-      const coverVisible = !(single && c >= 1) && (t < 1.6 || !s.opened)
+      const coverVisible =
+        !(single && c >= 1) &&
+        (single ? c < 0.995 || !s.opened : t < 1.6 || !s.opened)
       cover.style.visibility = coverVisible ? "visible" : "hidden"
       setLeafInert(cover, !coverVisible)
     }
@@ -337,6 +422,11 @@ export function LessonNoteBook() {
     if (!scroller || !size.w) return
     const s = state.current
     const ctx = gsap.context(() => {
+      /** 모바일 단면: 창 스크롤과 페이지 넘김 분리 — goTo·스와이프만 t 제어 */
+      if (single) {
+        stRef.current = null
+        return
+      }
       if (reduced) {
         const st = ScrollTrigger.create({
           trigger: scroller,
@@ -355,7 +445,12 @@ export function LessonNoteBook() {
           end: "bottom bottom",
           snap:
             turns > 0
-              ? { snapTo: 1 / turns, duration: { min: 0.85, max: 1.5 }, delay: 0.1, ease: "sine.inOut" }
+              ? {
+                  snapTo: 1 / turns,
+                  duration: { min: TURN_SCROLL_DURATION, max: TURN_SCROLL_DURATION },
+                  delay: 0.06,
+                  ease: "sine.inOut",
+                }
               : undefined,
         })
         stRef.current = st
@@ -373,12 +468,12 @@ export function LessonNoteBook() {
       }
     }, scroller)
     apply()
-    ScrollTrigger.refresh()
+    if (!single) ScrollTrigger.refresh()
     return () => {
       stRef.current = null
       ctx.revert()
     }
-  }, [size.w > 0, turns, apply, reduced, showClosing])
+  }, [size.w > 0, turns, apply, reduced, showClosing, single])
 
   React.useEffect(() => {
     if (!ready || state.current.opened) return
@@ -412,6 +507,8 @@ export function LessonNoteBook() {
 
   const replayFromCover = React.useCallback(() => {
     setShowClosing(false)
+    setGardenRevealDone(false)
+    setGardenComplete(false)
     const s = state.current
     s.t = 0
     s.idx = -1
@@ -419,30 +516,81 @@ export function LessonNoteBook() {
     window.scrollTo({ top: 0, behavior: "auto" })
     requestAnimationFrame(() => {
       apply()
-      ScrollTrigger.refresh()
+      if (!single) ScrollTrigger.refresh()
     })
-  }, [apply])
+  }, [apply, single])
 
   const goTo = React.useCallback(
     (i: number) => {
       if (showClosing) return
-      const st = stRef.current
       const target = clamp(i, 0, turns)
-      if (!st || !turns) return
+      if (!turns) return
+      const now = performance.now()
+      const pend = pending.current
+      if (pend.to === target && now - pend.at < 120) return
+      pending.current = { to: target, at: now }
+      scrollTweenRef.current?.kill()
+      if (single) {
+        if (reduced) {
+          state.current.t = target
+          apply()
+          return
+        }
+        scrollTweenRef.current = gsap.to(state.current, {
+          t: target,
+          duration: TURN_SCROLL_DURATION,
+          ease: "sine.inOut",
+          overwrite: true,
+          onUpdate: apply,
+          onComplete: () => {
+            scrollTweenRef.current = null
+          },
+        })
+        return
+      }
+      const st = stRef.current
+      if (!st) return
       const y = st.start + ((st.end - st.start) * target) / turns
-      pending.current = { to: target, at: performance.now() }
       if (reduced) {
         state.current.t = target
         apply()
-      }
-      window.scrollTo({ top: y + 1, behavior: reduced ? "auto" : "smooth" })
-      if (reduced) {
+        window.scrollTo({ top: y + 1, behavior: "auto" })
         ScrollTrigger.update()
         apply()
+        return
       }
+      scrollTweenRef.current = gsap.to(window, {
+        scrollTo: y + 1,
+        duration: TURN_SCROLL_DURATION,
+        ease: "sine.inOut",
+        overwrite: true,
+        onComplete: () => {
+          scrollTweenRef.current = null
+        },
+      })
     },
-    [turns, reduced, apply, showClosing],
+    [turns, reduced, apply, showClosing, single],
   )
+
+  React.useEffect(() => {
+    if (!single) return
+    const html = document.documentElement
+    const body = document.body
+    if (showClosing) {
+      html.style.overscrollBehavior = ""
+      body.style.overscrollBehavior = ""
+      return () => {
+        html.style.overscrollBehavior = ""
+        body.style.overscrollBehavior = ""
+      }
+    }
+    html.style.overscrollBehavior = "none"
+    body.style.overscrollBehavior = "none"
+    return () => {
+      html.style.overscrollBehavior = ""
+      body.style.overscrollBehavior = ""
+    }
+  }, [single, showClosing])
 
   React.useEffect(() => {
     const stage = stageRef.current
@@ -455,8 +603,7 @@ export function LessonNoteBook() {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !visible()) return
       const tag = (e.target as HTMLElement | null)?.tagName || ""
       if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target as HTMLElement | null)?.isContentEditable) return
-      const pend = pending.current
-      const cur = performance.now() - pend.at < 900 ? pend.to : Math.round(state.current.t)
+      const cur = currentTurn(state, pending)
       let next = -1
       if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) next = cur + 1
       else if (e.key === "ArrowLeft" || e.key === "PageUp" || (e.key === " " && e.shiftKey)) next = cur - 1
@@ -466,18 +613,45 @@ export function LessonNoteBook() {
       e.preventDefault()
       goTo(next)
     }
-    let sx = 0
-    let sy = 0
+    const touch = { sx: 0, sy: 0, base: 0, horiz: false, vertBlock: false }
     const onStart = (e: TouchEvent) => {
-      sx = e.touches[0].clientX
-      sy = e.touches[0].clientY
+      if (e.touches.length !== 1) return
+      touch.sx = e.touches[0].clientX
+      touch.sy = e.touches[0].clientY
+      touch.horiz = false
+      touch.vertBlock = false
+      touch.base = currentTurn(state, pending)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return
+      const scrollEl = touchScrollableAncestor(stage, e.target)
+      const dx = e.touches[0].clientX - touch.sx
+      const dy = e.touches[0].clientY - touch.sy
+      const vertDom =
+        Math.abs(dy) > 6 && (Math.abs(dy) > Math.abs(dx) * 1.08 || touch.vertBlock)
+      const horizDom = !touch.vertBlock && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15
+      if (single && !scrollEl && (touch.vertBlock || vertDom)) {
+        touch.vertBlock = true
+        e.preventDefault()
+        return
+      }
+      if (horizDom) {
+        touch.horiz = true
+        if (!scrollEl) e.preventDefault()
+      }
     }
     const onEnd = (e: TouchEvent) => {
-      if (!visible()) return
-      const dx = e.changedTouches[0].clientX - sx
-      const dy = e.changedTouches[0].clientY - sy
-      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
-      goTo(Math.round(state.current.t) + (dx < 0 ? 1 : -1))
+      if (!visible() || e.changedTouches.length !== 1) return
+      const dx = e.changedTouches[0].clientX - touch.sx
+      const dy = e.changedTouches[0].clientY - touch.sy
+      if (!touch.horiz || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
+      const next = touch.base + (dx < 0 ? 1 : -1)
+      if (next < 0 || next > turns) return
+      goTo(next)
+    }
+    const onTouchCancel = () => {
+      touch.horiz = false
+      touch.vertBlock = false
     }
     let raf = 0
     const onMove = (e: PointerEvent) => {
@@ -491,16 +665,21 @@ export function LessonNoteBook() {
     }
     window.addEventListener("keydown", onKey)
     stage.addEventListener("touchstart", onStart, { passive: true })
+    stage.addEventListener("touchmove", onTouchMove, { passive: false })
     stage.addEventListener("touchend", onEnd, { passive: true })
+    stage.addEventListener("touchcancel", onTouchCancel, { passive: true })
     if (!reduced) stage.addEventListener("pointermove", onMove)
     return () => {
       window.removeEventListener("keydown", onKey)
       stage.removeEventListener("touchstart", onStart)
+      stage.removeEventListener("touchmove", onTouchMove)
       stage.removeEventListener("touchend", onEnd)
+      stage.removeEventListener("touchcancel", onTouchCancel)
+      scrollTweenRef.current?.kill()
       stage.removeEventListener("pointermove", onMove)
       cancelAnimationFrame(raf)
     }
-  }, [goTo, turns, reduced, showClosing])
+  }, [goTo, turns, reduced, showClosing, single])
 
   const folio = (sp: number, side: number) => sp * 2 + side + 1
 
@@ -587,7 +766,7 @@ export function LessonNoteBook() {
       const gardenBase = {
         active: animate,
         reduced,
-        gardenComplete,
+        gardenComplete: isLeft ? gardenComplete : gardenCompleteForRight,
         onGardenComplete: completeGardenReveal,
       }
       return (
@@ -683,7 +862,9 @@ export function LessonNoteBook() {
   const pageLabel = single ? `p. ${idx + 1}` : `p. ${idx * 2 + 1}–${idx * 2 + 2}`
   const scrollerHeight = showClosing
     ? undefined
-    : `calc(var(--ln-book-height) * ${(1 + turns * 0.9).toFixed(2)})`
+    : single
+      ? "var(--ln-book-height)"
+      : `calc(var(--ln-book-height) * ${(1 + turns * 0.9).toFixed(2)})`
   const coverW = single ? Math.min(size.w, 480) : size.w
   const coverH = size.h
 
