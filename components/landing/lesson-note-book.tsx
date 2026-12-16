@@ -330,7 +330,8 @@ export function LessonNoteBook() {
       const p = 0.5 - 0.5 * Math.cos(clamp(t - i, 0, 1) * Math.PI)
       const lift = Math.sin(p * Math.PI)
       const midFlipSingle = single && p > 0.02 && p < 0.98
-      el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg) translateZ(0.1px)`
+      const leafTranslateZ = single ? " translateZ(0.1px)" : ""
+      el.style.transform = `rotateY(${(-180 * p).toFixed(3)}deg)${leafTranslateZ}`
       el.style.zIndex = String(p > 0 && p < 1 ? 900 : p >= 1 ? 100 + i : 600 - i)
       el.style.willChange = single && midFlipSingle ? "transform" : ""
       const visible = coverReady
@@ -376,7 +377,7 @@ export function LessonNoteBook() {
       const basePointer = single
         ? baseVisible
         : baseVisible && pageIdx >= turns - 0.02
-      baseRef.current.style.transform = "translateZ(0.1px)"
+      baseRef.current.style.transform = single ? "translateZ(0.1px)" : ""
       baseRef.current.style.visibility = baseVisible ? "visible" : "hidden"
       setLeafInert(baseRef.current, !basePointer)
       baseRef.current.style.pointerEvents = basePointer ? "auto" : "none"

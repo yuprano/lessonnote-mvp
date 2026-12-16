@@ -2259,3 +2259,40 @@
     word-break: keep-all;
   }
 }
+
+/* —— STEP 09-02 PC 양면: 휠 전달용 내지 세로 스크롤 제거 (.single·모바일 단면 미적용) —— */
+/* leaf 뒷면 레이아웃은 7888480 구조 유지 — 페이지 루트 flex/min-height 일괄 규칙 사용 안 함 */
+
+.root:not(.single) .sheetInner {
+  overflow-y: hidden;
+  overscroll-behavior: auto;
+}
+
+.root:not(.single) .sheetInnerPrep {
+  overflow-y: hidden;
+}
+
+/* p.5–6: 일반 PC 높이에서만 prep 내지 간격 소폭 조정(overflow 방지, 루트 축소 없음) */
+@media (max-height: 820px) and (min-width: 760px) {
+  .root:not(.single) .sheetInnerPrep {
+    padding-top: clamp(6px, 1.6%, 12px);
+    padding-bottom: clamp(12px, 3%, 20px);
+  }
+
+  .root:not(.single) .sheetInnerPrep .nextQuestionList {
+    gap: clamp(12px, 2.6%, 18px);
+  }
+
+  .root:not(.single) .sheetInnerPrep .nextWritingDog {
+    max-height: clamp(4.25rem, 13vh, 7rem);
+  }
+}
+
+/* 극단적으로 낮은 PC 뷰포트: 접근성 우선 — 내지 스크롤만 예외 허용 */
+@media (max-height: 520px) and (min-width: 760px) {
+  .root:not(.single) .sheetInner,
+  .root:not(.single) .sheetInnerPrep {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
