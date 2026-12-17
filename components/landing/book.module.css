@@ -754,6 +754,33 @@
   word-break: keep-all;
 }
 
+.checklistRowHit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.concernsListRow .checklistRowHit {
+  gap: 0.65rem;
+}
+
+.checklistRowHit:focus-visible {
+  outline: 2px solid var(--ln-ink);
+  outline-offset: 2px;
+}
+
 .concernsCheck {
   flex-shrink: 0;
   width: 1.1rem;
@@ -763,22 +790,16 @@
   border: 1.5px solid color-mix(in srgb, var(--ln-ink) 70%, transparent);
   border-radius: 2px;
   background: color-mix(in srgb, var(--ln-paper) 90%, white);
-  cursor: pointer;
   position: relative;
-  touch-action: manipulation;
+  pointer-events: none;
 }
 
-.concernsCheck:focus-visible {
-  outline: 2px solid var(--ln-ink);
-  outline-offset: 2px;
-}
-
-.concernsCheck[aria-pressed="true"] {
+.checklistRowHit[aria-pressed="true"] .concernsCheck {
   background: var(--ln-ink);
   border-color: var(--ln-ink);
 }
 
-.concernsCheck[aria-pressed="true"]::after {
+.checklistRowHit[aria-pressed="true"] .concernsCheck::after {
   content: "";
   position: absolute;
   left: 0.22rem;

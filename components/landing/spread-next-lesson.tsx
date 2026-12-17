@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import styles from "./book.module.css"
+import { ChecklistRow } from "./checklist-row"
 
 const WRITING_DOG_SRC = "/landing/lessonnote-writing-dog.png"
 
@@ -72,21 +73,16 @@ export function NextLessonLeftPage({
           <h3 id="prep-card-title" className={styles.nextPostItTitle}>
             오늘의 궁금증
           </h3>
-          <ul className={styles.nextQuestionList} onPointerDown={stopFlip}>
+          <ul className={styles.nextQuestionList}>
             {PREP_QUESTIONS.map((text, i) => (
               <li key={text} className={styles.nextQuestionItem}>
-                <button
-                  type="button"
-                  className={styles.concernsCheck}
-                  aria-pressed={selected[i]}
-                  aria-label={`${text} 선택`}
-                  onClick={(e) => {
-                    stopFlip(e)
-                    onToggleQuestion(i)
-                  }}
-                  onPointerDown={stopFlip}
+                <ChecklistRow
+                  pressed={selected[i]}
+                  onToggle={() => onToggleQuestion(i)}
+                  ariaLabel={`${text} 선택`}
+                  text={text}
+                  textClassName={styles.nextQuestionText}
                 />
-                <span className={styles.nextQuestionText}>{text}</span>
               </li>
             ))}
           </ul>

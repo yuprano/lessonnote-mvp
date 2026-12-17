@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import styles from "./book.module.css"
+import { ChecklistRow } from "./checklist-row"
 
 const DOG_SRC = "/landing/lessonnote-thinking-dog.png"
 
@@ -109,20 +110,14 @@ export function ConcernsRightPage({ active, reduced }: ConcernsPageProps) {
         {WORRIES.map((text, i) => (
           <li key={text} className={styles.concernsListItem}>
             <Step step={i + 1} reduced={reduced} active={active} className={styles.concernsListRow}>
-              <button
-                type="button"
-                className={styles.concernsCheck}
-                aria-pressed={checked[i]}
-                aria-label={`${text} 공감하기`}
-                onClick={(e) => {
-                  stopFlip(e)
-                  toggleCheck(i)
-                }}
-                onPointerDown={stopFlip}
+              <ChecklistRow
+                pressed={checked[i]}
+                onToggle={() => toggleCheck(i)}
+                ariaLabel={`${text} 공감하기`}
+                text={text}
+                textClassName={styles.concernsListText}
+                textExtraClassName={i === 3 ? styles.concernsUnderline : undefined}
               />
-              <span className={`${styles.concernsListText}${i === 3 ? ` ${styles.concernsUnderline}` : ""}`}>
-                {text}
-              </span>
             </Step>
           </li>
         ))}

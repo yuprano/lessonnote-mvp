@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import styles from "./book.module.css"
+import { ChecklistRow } from "./checklist-row"
 
 const GARDEN_BASE = "/landing/garden"
 
@@ -123,18 +124,13 @@ export function GrowthGardenLeftPage({ active, reduced, reviewChecked, onToggleR
           <ul className={styles.growthReviewList}>
             {GROWTH_REVIEW_ITEMS.map((line, i) => (
               <li key={line} className={styles.growthReviewItem}>
-                <button
-                  type="button"
-                  className={styles.concernsCheck}
-                  aria-pressed={reviewChecked[i]}
-                  aria-label={`${line} 체크`}
-                  onClick={(e) => {
-                    stopFlip(e)
-                    onToggleReview(i)
-                  }}
-                  onPointerDown={stopFlip}
+                <ChecklistRow
+                  pressed={reviewChecked[i]}
+                  onToggle={() => onToggleReview(i)}
+                  ariaLabel={`${line} 체크`}
+                  text={line}
+                  textClassName={styles.growthReviewText}
                 />
-                <span className={styles.growthReviewText}>{line}</span>
               </li>
             ))}
           </ul>
