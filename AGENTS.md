@@ -94,7 +94,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 4. 기존 Figma 디자인 자산으로 화면을 구현한다. 화면 전체를 하나의 이미지로 넣지 않는다. Figma의 아이콘, 스티커, 일러스트를 임의의 다른 이미지나 아이콘으로 바꾸지 않는다.
 5. Figma 스타일 가이드의 디자인 변수를 코드의 공통 디자인 토큰과 연결한다. 확정된 토큰은 공통 스타일 파일에서 한곳으로 관리하고, 같은 색과 스타일을 컴포넌트마다 다시 적지 않는다.
 6. Figma의 공통 컴포넌트를 코드의 재사용 컴포넌트와 연결한다. 새 컴포넌트를 만들기 전에 `@/components`와 `@/components/ui`를 확인하고, 재사용할 수 있으면 Props로 확장한다.
-7. 모바일, 태블릿, 데스크톱 레이아웃은 Figma 최소 스타일 가이드의 반응형 디자인 규칙을 우선 적용한다. 서비스는 모바일 중심이므로 모바일 화면을 먼저 맞추고, 더 넓은 화면으로 확장한다.
+7. 모바일, 태블릿, 데스크톱 레이아웃은 Figma 최소 스타일 가이드의 반응형 디자인 규칙을 우선 적용한다. **Mobile First:** 모바일 기준으로 설계·구현·검수한 뒤 태블릿·PC로 확장한다. 스타일은 모바일 기본에서 넓은 구간으로만 확장한다(세부는 Skill `responsive-design`). 주요 기능 완료 시 필요한 **실제 모바일 기기** 검수를 포함한다.
 8. 파일을 수정하기 전에 작업 목표, 변경 파일, 작업 순서, 완료 기준을 사용자에게 보여주고 승인을 받는다.
 9. 승인받은 범위만 구현한다. 이어서 하면 좋아 보이는 기능이나 기술은 다음 승인으로 미룬다.
 10. 구현 후에는 변경 파일, Diff, 실제 화면과 동작, 오류 여부를 확인한다.
@@ -104,6 +104,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 14. 사용자 승인 없이 패키지 설치, 버전 업그레이드, 외부 피드백 제출, 배포를 하지 않는다. 위쪽 자동 생성 구간의 업그레이드 안내와 피드백 절차보다 이 승인을 우선한다.
 15. 작업 목적과 결과는 개발 초보자가 이해할 수 있는 한국어로 설명한다.
 16. 아직 승인하지 않은 기능과 기술을 도입하지 않는다. 주간 성장 기록의 AI 분석은 여기에 포함된다.
+17. 탐색·검수·보고는 승인 범위와 변경·관련 파일 중심으로 한다. 통과·미검증·미해결 위주로 간결히 보고한다. (8·9·12번 승인 원칙은 그대로.)
 
 ### 반응형·레이아웃 확정 기준 (STEP 10)
 
@@ -116,4 +117,4 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 `100dvh` 기준 한 화면 맞춤, 표지 높이 390px·가로 342/480/640px, 부족 시 canvas `scale` 축소, 극단 높이만 홈 영역 스크롤. 비홈은 일반 문서 스크롤 허용.
 
 **최종 QA 게이트**  
-`package.json`의 `npm run lint`, `npm run build` 통과. TypeScript는 `npx tsc --noEmit`. 미검증 항목은 통과로 적지 않는다. QA 전용 동작은 제거하거나 production·`next build`에서 비노출을 확인한다.
+기능 단위 완료·PR·배포 준비 시: `package.json`의 `npm run lint`, `npm run build` 통과, TypeScript는 `npx tsc --noEmit`. 진행 중 작업의 검수 깊이는 Skill `ui-qa` 위험도 구분을 따른다. 미검증 항목은 통과로 적지 않는다. QA 전용 동작은 제거하거나 production·`next build`에서 비노출을 확인한다.
