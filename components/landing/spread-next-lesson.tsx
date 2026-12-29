@@ -3,6 +3,7 @@
 import * as React from "react"
 import styles from "./book.module.css"
 import { ChecklistRow } from "./checklist-row"
+import { SpreadRevealStep } from "./spread-reveal-step"
 
 const WRITING_DOG_SRC = "/landing/lessonnote-writing-dog.png"
 
@@ -19,26 +20,6 @@ export type NextLessonSpreadProps = {
   shareComplete: boolean
   onToggleQuestion: (index: number) => void
   onShare: () => void
-}
-
-type StepProps = {
-  step: number
-  reduced: boolean
-  active: boolean
-  className?: string
-  children: React.ReactNode
-}
-
-function PrepStep({ step, reduced, active, className, children }: StepProps) {
-  return (
-    <div
-      className={`${styles.nextStep}${className ? ` ${className}` : ""}`}
-      style={{ "--next-step": step } as React.CSSProperties}
-      data-visible={reduced || active ? "true" : "false"}
-    >
-      {children}
-    </div>
-  )
 }
 
 function stopFlip(e: React.SyntheticEvent) {
@@ -58,7 +39,7 @@ export function NextLessonLeftPage({
       className={`${styles.nextPage} ${styles.nextLeft} ${reveal ? styles.nextLive : ""}`}
       data-reveal={reveal ? "true" : "false"}
     >
-      <PrepStep step={0} reduced={reduced} active={active}>
+      <SpreadRevealStep variant="next" step={0} reduced={reduced} active={active}>
         <header className={styles.noteIntro}>
           <p className={styles.noteBrand} lang="en">
             WHILE PRACTICING
@@ -66,9 +47,9 @@ export function NextLessonLeftPage({
           <h2 className={styles.noteTitle}>혼자 연습하다 보면</h2>
           <p className={styles.noteLead}>선생님에게 물어보고 싶은 것들이 생겨.</p>
         </header>
-      </PrepStep>
+      </SpreadRevealStep>
 
-      <PrepStep step={1} reduced={reduced} active={active} className={styles.nextLeftFlow}>
+      <SpreadRevealStep variant="next" step={1} reduced={reduced} active={active} className={styles.nextLeftFlow}>
         <section className={styles.nextQuestionCard} aria-labelledby="prep-card-title">
           <h3 id="prep-card-title" className={styles.nextPostItTitle}>
             오늘의 궁금증
@@ -96,13 +77,13 @@ export function NextLessonLeftPage({
           height={200}
           decoding="async"
         />
-      </PrepStep>
+      </SpreadRevealStep>
 
-      <PrepStep step={2} reduced={reduced} active={active} className={styles.nextMemoStep}>
+      <SpreadRevealStep variant="next" step={2} reduced={reduced} active={active} className={styles.nextMemoStep}>
         <aside className={styles.concernsMemo} onPointerDown={stopFlip}>
           <span className={styles.concernsMemoText}>물어보고 싶은 질문을 골라요!</span>
         </aside>
-      </PrepStep>
+      </SpreadRevealStep>
     </div>
   )
 }
@@ -123,7 +104,7 @@ export function NextLessonRightPage({
       className={`${styles.nextPage} ${styles.nextRight} ${reveal ? styles.nextLive : ""}`}
       data-reveal={reveal ? "true" : "false"}
     >
-      <PrepStep step={0} reduced={reduced} active={active}>
+      <SpreadRevealStep variant="next" step={0} reduced={reduced} active={active}>
         <header className={styles.noteIntro}>
           <p className={styles.noteBrand} lang="en">
             NEXT LESSON
@@ -131,9 +112,9 @@ export function NextLessonRightPage({
           <h2 className={styles.noteTitle}>다음 레슨을 준비해.</h2>
           <p className={styles.noteLead}>연습하면서 기록한 질문을 한곳에 모아.</p>
         </header>
-      </PrepStep>
+      </SpreadRevealStep>
 
-      <PrepStep step={1} reduced={reduced} active={active} className={styles.nextRightFlow}>
+      <SpreadRevealStep variant="next" step={1} reduced={reduced} active={active} className={styles.nextRightFlow}>
         <article className={styles.nextCard} onPointerDown={stopFlip}>
           <p className={styles.nextCardBrand} lang="en">
             LESSON NOTE
@@ -188,7 +169,7 @@ export function NextLessonRightPage({
         <aside className={`${styles.concernsMemo} ${styles.nextRightMemo}`} onPointerDown={stopFlip}>
           <span className={styles.concernsMemoText}>혼자 고민하지 않아도 괜찮아.</span>
         </aside>
-      </PrepStep>
+      </SpreadRevealStep>
     </div>
   )
 }

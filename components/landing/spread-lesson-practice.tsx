@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import styles from "./book.module.css"
+import { SpreadRevealStep } from "./spread-reveal-step"
 
 const LESSON_SRC = "/landing/lessonnote-lesson-preview.png"
 const PRACTICE_SRC = "/landing/lessonnote-practice-preview.png"
@@ -10,30 +11,6 @@ type NotePageProps = {
   active: boolean
   reduced: boolean
   onNextSpread?: () => void
-}
-
-function NoteStep({
-  step,
-  reduced,
-  active,
-  className,
-  children,
-}: {
-  step: number
-  reduced: boolean
-  active: boolean
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div
-      className={`${styles.noteStep}${className ? ` ${className}` : ""}`}
-      style={{ "--note-step": step } as React.CSSProperties}
-      data-visible={reduced || active ? "true" : "false"}
-    >
-      {children}
-    </div>
-  )
 }
 
 function NotePolaroid({
@@ -73,12 +50,12 @@ function PhotoBlock({
 }) {
   return (
     <div className={styles.notePolaroidWrap}>
-      <NoteStep step={1} reduced={reduced} active={active} className={styles.notePhotoStage}>
+      <SpreadRevealStep variant="note" step={1} reduced={reduced} active={active} className={styles.notePhotoStage}>
         <NotePolaroid src={src} tiltClass={tiltClass} />
-      </NoteStep>
-      <NoteStep step={2} reduced={reduced} active={active} className={styles.noteTapeOnPhoto}>
+      </SpreadRevealStep>
+      <SpreadRevealStep variant="note" step={2} reduced={reduced} active={active} className={styles.noteTapeOnPhoto}>
         <span className={styles.noteMaskTape} aria-hidden />
-      </NoteStep>
+      </SpreadRevealStep>
       {adornment}
     </div>
   )
@@ -106,9 +83,9 @@ export function LessonLeftPage({ active, reduced }: NotePageProps) {
           reduced={reduced}
           active={active}
         />
-        <NoteStep step={3} reduced={reduced} active={active} className={styles.noteMemoBelow}>
+        <SpreadRevealStep variant="note" step={3} reduced={reduced} active={active} className={styles.noteMemoBelow}>
           <p className={styles.noteHandMemo}>잊어버리기 전에 기록!</p>
-        </NoteStep>
+        </SpreadRevealStep>
       </div>
 
       <div className={styles.noteBottomStack} aria-hidden>
@@ -146,14 +123,14 @@ export function PracticeRightPage({ active, reduced, onNextSpread }: NotePagePro
           reduced={reduced}
           active={active}
           adornment={
-            <NoteStep step={3} reduced={reduced} active={active} className={styles.notePostItOverlap}>
+            <SpreadRevealStep variant="note" step={3} reduced={reduced} active={active} className={styles.notePostItOverlap}>
               <aside className={styles.notePostIt}>
                 <p className={styles.notePostItText}>
                   <span className={styles.notePostItLine}>다음 레슨 때</span>
                   <span className={styles.notePostItLine}>물어봐야지!</span>
                 </p>
               </aside>
-            </NoteStep>
+            </SpreadRevealStep>
           }
         />
         <div className={styles.noteCaptionSpacer} aria-hidden />
@@ -161,7 +138,7 @@ export function PracticeRightPage({ active, reduced, onNextSpread }: NotePagePro
 
       <div className={styles.noteBottomStack}>
         <div className={styles.noteCtaRow}>
-          <NoteStep step={4} reduced={reduced} active={active} className={styles.noteNextStep}>
+          <SpreadRevealStep variant="note" step={4} reduced={reduced} active={active} className={styles.noteNextStep}>
             <button
               type="button"
               className={styles.noteNextBtn}
@@ -173,7 +150,7 @@ export function PracticeRightPage({ active, reduced, onNextSpread }: NotePagePro
             >
               다음 레슨으로 →
             </button>
-          </NoteStep>
+          </SpreadRevealStep>
         </div>
       </div>
     </div>

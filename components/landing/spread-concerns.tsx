@@ -3,6 +3,7 @@
 import * as React from "react"
 import styles from "./book.module.css"
 import { ChecklistRow } from "./checklist-row"
+import { SpreadRevealStep } from "./spread-reveal-step"
 
 const DOG_SRC = "/landing/lessonnote-thinking-dog.png"
 
@@ -21,30 +22,6 @@ type ConcernsPageProps = {
   reduced: boolean
 }
 
-function Step({
-  step,
-  reduced,
-  active,
-  className,
-  children,
-}: {
-  step: number
-  reduced: boolean
-  active: boolean
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div
-      className={`${styles.concernsStep}${className ? ` ${className}` : ""}`}
-      style={{ "--concern-step": step } as React.CSSProperties}
-      data-visible={reduced || active ? "true" : "false"}
-    >
-      {children}
-    </div>
-  )
-}
-
 export function ConcernsLeftPage({ active, reduced }: ConcernsPageProps) {
   const reveal = reduced || active
   return (
@@ -52,16 +29,16 @@ export function ConcernsLeftPage({ active, reduced }: ConcernsPageProps) {
       className={`${styles.concernsPage} ${styles.concernsLeft} ${reveal ? styles.concernsLive : ""}`}
       data-reveal={reveal ? "true" : "false"}
     >
-      <Step step={0} reduced={reduced} active={active} className={styles.concernsBrand}>
+      <SpreadRevealStep variant="concerns" step={0} reduced={reduced} active={active} className={styles.concernsBrand}>
         MY LESSON NOTE
-      </Step>
-      <Step step={1} reduced={reduced} active={active}>
+      </SpreadRevealStep>
+      <SpreadRevealStep variant="concerns" step={1} reduced={reduced} active={active}>
         <h2 className={styles.concernsTitle}>혹시, 너도 이런 고민이 있니?</h2>
-      </Step>
-      <Step step={2} reduced={reduced} active={active}>
+      </SpreadRevealStep>
+      <SpreadRevealStep variant="concerns" step={2} reduced={reduced} active={active}>
         <p className={styles.concernsLead}>레슨과 연습 사이에서 마주하는 순간들.</p>
-      </Step>
-      <Step step={3} reduced={reduced} active={active} className={styles.concernsVisualBlock}>
+      </SpreadRevealStep>
+      <SpreadRevealStep variant="concerns" step={3} reduced={reduced} active={active} className={styles.concernsVisualBlock}>
         <div className={styles.concernsVisualGroup}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 랜딩 일러스트 PNG */}
           <img
@@ -76,7 +53,7 @@ export function ConcernsLeftPage({ active, reduced }: ConcernsPageProps) {
             Am I doing well?
           </p>
         </div>
-      </Step>
+      </SpreadRevealStep>
     </div>
   )
 }
@@ -103,13 +80,13 @@ export function ConcernsRightPage({ active, reduced }: ConcernsPageProps) {
       className={`${styles.concernsPage} ${styles.concernsRight} ${reveal ? styles.concernsLive : ""}`}
       data-reveal={reveal ? "true" : "false"}
     >
-      <Step step={0} reduced={reduced} active={active}>
+      <SpreadRevealStep variant="concerns" step={0} reduced={reduced} active={active}>
         <h2 className={styles.concernsRecordTitle}>나의 고민 기록</h2>
-      </Step>
+      </SpreadRevealStep>
       <ul className={styles.concernsList} aria-label="고민 목록">
         {WORRIES.map((text, i) => (
           <li key={text} className={styles.concernsListItem}>
-            <Step step={i + 1} reduced={reduced} active={active} className={styles.concernsListRow}>
+            <SpreadRevealStep variant="concerns" step={i + 1} reduced={reduced} active={active} className={styles.concernsListRow}>
               <ChecklistRow
                 pressed={checked[i]}
                 onToggle={() => toggleCheck(i)}
@@ -118,11 +95,11 @@ export function ConcernsRightPage({ active, reduced }: ConcernsPageProps) {
                 textClassName={styles.concernsListText}
                 textExtraClassName={i === 3 ? styles.concernsUnderline : undefined}
               />
-            </Step>
+            </SpreadRevealStep>
           </li>
         ))}
       </ul>
-      <Step step={5} reduced={reduced} active={active} className={styles.concernsMemoStep}>
+      <SpreadRevealStep variant="concerns" step={5} reduced={reduced} active={active} className={styles.concernsMemoStep}>
         <aside className={styles.concernsMemo} aria-live="polite" onPointerDown={stopFlip}>
           <span
             key={memoMessage}
@@ -131,7 +108,7 @@ export function ConcernsRightPage({ active, reduced }: ConcernsPageProps) {
             {memoMessage}
           </span>
         </aside>
-      </Step>
+      </SpreadRevealStep>
     </div>
   )
 }
