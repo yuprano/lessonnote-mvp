@@ -4,9 +4,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { bottomNavItems, isBottomNavActive } from "@/lib/routes"
+import { shouldHideBottomNav } from "@/lib/shell-chrome"
 
 export function BottomNav() {
   const pathname = usePathname()
+
+  if (shouldHideBottomNav(pathname)) {
+    return null
+  }
 
   return (
     <nav

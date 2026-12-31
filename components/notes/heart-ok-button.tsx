@@ -35,17 +35,17 @@ export function HeartOkButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "relative size-11 shrink-0 rounded-none p-0 hover:bg-transparent active:translate-y-0",
+        "relative flex size-11 shrink-0 items-center justify-center overflow-visible rounded-none p-0 hover:bg-transparent active:translate-y-0",
         className
       )}
     >
-      <span className="pointer-events-none absolute left-[3px] top-[3px] size-[38px]">
+      <span className="pointer-events-none relative size-[38px] shrink-0">
         <Image
           src="/notes/heart-ok.svg"
           alt=""
           width={38}
           height={38}
-          className="block size-[38px]"
+          className="block size-[38px] max-h-none max-w-none"
         />
         {mode === "save" ? (
           <span className="absolute left-[8px] top-[9px] font-logo text-[19px] font-bold leading-none text-white">

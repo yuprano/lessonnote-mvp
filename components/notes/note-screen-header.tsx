@@ -27,10 +27,10 @@ export function NoteScreenHeader({
   return (
     <header
       className={cn(
-        "flex w-full items-center bg-background text-foreground",
+        "flex w-full items-center overflow-visible bg-background text-foreground",
         isCompose
           ? "box-border h-[94px] gap-7 pl-5 pr-[15px]"
-          : "h-20 px-6",
+          : "h-20 gap-7 px-6",
         className
       )}
     >

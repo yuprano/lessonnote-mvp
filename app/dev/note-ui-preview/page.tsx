@@ -17,12 +17,12 @@ export default function NoteUiPreviewPage() {
     "호흡을 일정하게 유지하면서\n프레이즈를 연결하는 연습을 했어요."
 
   return (
-    <div className="mx-auto box-border min-h-dvh w-full min-w-0 max-w-[390px] overflow-x-clip bg-background px-6 pb-12 pt-4">
+    <div className="mx-auto box-border min-h-dvh w-full min-w-0 max-w-[390px] bg-background px-6 pb-12 pt-4">
       <p className="mb-6 text-xs text-muted-foreground">
         개발 전용 — STEP 1 공통 UI 미리보기 (production 비노출)
       </p>
 
-      <section aria-label="작성 헤더" className="-mx-6 mb-8">
+      <section aria-label="작성 헤더" className="-mx-6 mb-8 overflow-visible">
         <NoteScreenHeader variant="compose" title="새 레슨노트" />
       </section>
 
