@@ -124,6 +124,8 @@
   --sidebar-accent-foreground: #292720;
   --sidebar-border: #dcddd5;
   --sidebar-ring: #292720;
+  --note-ruled-line: #d6d6d1;
+  --note-paper: #ffffff;
 }
 
 @media (min-width: 768px) {
@@ -250,6 +252,33 @@
       --home-gap-bottom: 32px;
     }
   }
+}
+
+@layer components {
+  .note-ruled-block {
+    --note-line-step: 28px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    /*
+      맨 윗줄 위 선 없음: repeat-y가 위로 타일되며 padding 구간(y≈9px)에 선이 그려지는 것을
+      background-clip: content-box로 차단. 각 28px 행 끝에만 1px 선.
+    */
+    background-origin: content-box;
+    background-clip: content-box;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--note-line-step) - 1px),
+      var(--note-ruled-line) calc(var(--note-line-step) - 1px),
+      var(--note-ruled-line) var(--note-line-step)
+    );
+    background-position: -2px 0;
+    background-size: calc(100% + 4px) var(--note-line-step);
+    background-repeat: repeat-y;
+  }
+
 }
 
 @layer base {
